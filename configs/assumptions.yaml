@@ -161,3 +161,17 @@ REF-01:
   status: assumed
   source: "Clean-reference calibration over post-cleaning steady windows"
   description: "Calibration factor kappa = median(u_act / u_clean_phys) across independent non-trending post-cleaning windows; bootstrap 5th-95th half-width uncertainty."
+
+ECON-01:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Economic penalty calculation assumption"
+  description: "Constant crude mass flow rate and specific heat capacity when comparing clean vs actual outlet temperature."
+
+ECON-02:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Furnace response simplification"
+  description: "Linear furnace fuel response to a small feed inlet temperature change (constant furnace thermal efficiency)."

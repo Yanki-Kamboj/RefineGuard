@@ -26,6 +26,8 @@ This table is maintained by hand from `configs/assumptions.yaml` (the machine-re
 | HYD-04 | Shell-side pressure drop reported as a trend and ratio only, not as a design check. | — | - | assumed | Friction factor supplied by caller; Kern fit coefficients not verified. |
 | GEO-01 | n_tubes_per_pass is tubes per single pass; total bundle tube length = n_tubes_per_pass * n_passes * tube_length_per_pass. | — | - | assumed | To be confirmed with datasheet. |
 | REF-01 | Calibration factor kappa = median(u_act / u_clean_phys) across independent non-trending post-cleaning windows; bootstrap 5th-95th half-width uncertainty. | — | - | assumed | Clean-reference calibration over post-cleaning steady windows. |
+| ECON-01 | Constant crude mass flow rate and specific heat capacity when comparing clean vs actual outlet temperature. | — | - | assumed | Economic penalty calculation assumption. |
+| ECON-02 | Linear furnace response to a small feed inlet temperature change (constant furnace thermal efficiency). | — | - | assumed | Furnace response simplification. |
 
 ## Pending verification
 

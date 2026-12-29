@@ -99,5 +99,5 @@ def test_no_call_site_passes_literal_lt_50_to_fit_kern_seaton() -> None:
     for py_file in src_root.rglob("*.py"):
         text = py_file.read_text(encoding="utf-8")
         if "fit_kern_seaton(" in text and py_file.name != "kern_seaton.py":
-            # Verify calls exist only in validation.py which forwards rolling slices
-            assert py_file.name == "validation.py"
+            # Verify calls exist only in guarded callers (validation.py, forecast_run.py).
+            assert py_file.name in {"validation.py", "forecast_run.py"}

@@ -1,0 +1,27 @@
+{
+  "scenario": "cleaning_partial",
+  "seed": 303,
+  "rf_mode": "relative",
+  "gate_state": "benchmark_only",
+  "gate_reasons": [
+    "no significant growth trend",
+    "failed minimum origins requirement (1 < 3)"
+  ],
+  "n_points": 309,
+  "a_fit": 3.178920053490522e-13,
+  "b_fit": 0.14793000915863297,
+  "fit_converged": true,
+  "n_rolling_origins": 1,
+  "mean_mae_kern": 0.00013897360881672178,
+  "mean_mae_bench": 0.00011535517655741822,
+  "adoption_ok": false,
+  "adoption_reason": "failed minimum origins requirement (1 < 3)",
+  "cleaning_detection": {
+    "detected": true,
+    "detected_day": 12.041666666666666,
+    "rf_pre": -6.335981847120458e-05,
+    "rf_post": -0.00011025099566470357,
+    "drop_m2kw": 4.689117719349899e-05,
+    "eta_est": 0.7400775179747372
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "normal_operation": {
+    "scenario": "normal_operation",
+    "seed": 101,
+    "rf_mode": "relative",
+    "gate_state": "benchmark_only",
+    "gate_reasons": [
+      "no significant growth trend",
+      "failed minimum origins requirement (0 < 3)"
+    ],
+    "n_points": 175,
+    "a_fit": 2.9692475373530715e-13,
+    "b_fit": 0.16639524643247183,
+    "fit_converged": true,
+    "n_rolling_origins": 0,
+    "mean_mae_kern": null,
+    "mean_mae_bench": null,
+    "adoption_ok": false,
+    "adoption_reason": "failed minimum origins requirement (0 < 3)",
+    "cleaning_detection": null,
+    "analysis_sha256": "97d3c82819a1720d7dd87753c87b1380d8f62db72d5e12112911b3e3aa0a2638",
+    "truth_params_loaded": true,
+    "criteria": [
+      {
+        "criterion": "Phase 6 forecasting criteria",
+        "actual": "Phase 5 criteria unaffected by forecasting module",
+        "threshold": "n/a",
+        "status": "not applicable"
+      }
+    ]
+  },
+  "gradual_fouling": {
+    "scenario": "gradual_fouling",
+    "seed": 202,
+    "rf_mode": "relative",
+    "gate_state": "benchmark_only",
+    "gate_reasons": [
+      "failed minimum origins requirement (1 < 3)"
+    ],
+    "n_points": 308,
+    "a_fit": 4.737496310681665e-09,
+    "b_fit": 1.000000000000501e-12,
+    "fit_converged": true,
+    "n_rolling_origins": 1,
+    "mean_mae_kern": 2.7943748618541496e-05,
+    "mean_mae_bench": 4.743218664105282e-05,
+    "adoption_ok": false,
+    "adoption_reason": "failed minimum origins requirement (1 < 3)",
+    "cleaning_detection": null,
+    "analysis_sha256": "b639f5f49346e4b5064dd4122b06300b1802cfbe2e92e77459d95331c36f83a3",
+    "truth_params_loaded": true,
+    "b_true": 0.0008,
+    "rel_error_b": 0.99999999875,
+    "interval_coverage_vs_truth": 0.5307443365695793,
+    "criteria": [
+      {
+        "criterion": "recovered b within 30% of b_true",
+        "actual": "b_fit=1.000e-12, b_true=8.000e-04, rel_err=1.000",
+        "threshold": "<= 0.30 relative error",
+        "status": "fail"
+      },
+      {
+        "criterion": "P5-P95 of R_f trend contains truth at >= 80% of steady points",
+        "actual": "0.531",
+        "threshold": ">= 0.80",
+        "status": "fail"
+      }
+    ]
+  },
+  "cleaning_partial": {
+    "scenario": "cleaning_partial",
+    "seed": 303,
+    "rf_mode": "relative",
+    "gate_state": "benchmark_only",
+    "gate_reasons": [
+      "no significant growth trend",
+      "failed minimum origins requirement (1 < 3)"
+    ],
+    "n_points": 309,
+    "a_fit": 3.178920053490522e-13,
+    "b_fit": 0.14793000915863297,
+    "fit_converged": true,
+    "n_rolling_origins": 1,
+    "mean_mae_kern": 0.00013897360881672178,
+    "mean_mae_bench": 0.00011535517655741822,
+    "adoption_ok": false,
+    "adoption_reason": "failed minimum origins requirement (1 < 3)",
+    "cleaning_detection": {
+      "detected": true,
+      "detected_day": 12.041666666666666,
+      "rf_pre": -6.335981847120458e-05,
+      "rf_post": -0.00011025099566470357,
+      "drop_m2kw": 4.689117719349899e-05,
+      "eta_est": 0.7400775179747372
+    },
+    "analysis_sha256": "debb2da10e73abbb6b790168223595fac2b1aea08738d13957fe65e08b7fa8ea",
+    "truth_params_loaded": true,
+    "true_clean_day": 120.0,
+    "detected_day": 12.041666666666666,
+    "detection_day_error": 107.95833333333333,
+    "eta_true": 0.8,
+    "eta_est": 0.7400775179747372,
+    "eta_abs_error": 0.059922482025262847,
+    "criteria": [
+      {
+        "criterion": "cleaning event detected within 2 days",
+        "actual": "detected_day=12.041666666666666, true_day=120.0, err=107.96d",
+        "threshold": "<= 2.0 days",
+        "status": "fail"
+      },
+      {
+        "criterion": "recovered eta_clean within +/-0.10 of truth",
+        "actual": "eta_est=0.740, eta_true=0.800, err=0.060",
+        "threshold": "<= 0.10",
+        "status": "pass"
+      }
+    ]
+  },
+  "sensor_drift_no_fouling": {
+    "scenario": "sensor_drift_no_fouling",
+    "seed": 404,
+    "rf_mode": "relative",
+    "gate_state": "benchmark_only",
+    "gate_reasons": [
+      "no significant growth trend",
+      "failed minimum origins requirement (0 < 3)"
+    ],
+    "n_points": 231,
+    "a_fit": 3.129051193631819e-13,
+    "b_fit": 0.15429631740971145,
+    "fit_converged": true,
+    "n_rolling_origins": 0,
+    "mean_mae_kern": null,
+    "mean_mae_bench": null,
+    "adoption_ok": false,
+    "adoption_reason": "failed minimum origins requirement (0 < 3)",
+    "cleaning_detection": null,
+    "analysis_sha256": "236600da3a683ef9708137065de47b9d196c19c47e004c23514289dd264ebd32",
+    "truth_params_loaded": true,
+    "criteria": [
+      {
+        "criterion": "Phase 6 forecasting criteria",
+        "actual": "Phase 5 criteria unaffected by forecasting module",
+        "threshold": "n/a",
+        "status": "not applicable"
+      }
+    ]
+  }
+}

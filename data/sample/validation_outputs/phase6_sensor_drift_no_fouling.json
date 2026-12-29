@@ -1,0 +1,20 @@
+{
+  "scenario": "sensor_drift_no_fouling",
+  "seed": 404,
+  "rf_mode": "relative",
+  "gate_state": "benchmark_only",
+  "gate_reasons": [
+    "no significant growth trend",
+    "failed minimum origins requirement (0 < 3)"
+  ],
+  "n_points": 231,
+  "a_fit": 3.129051193631819e-13,
+  "b_fit": 0.15429631740971145,
+  "fit_converged": true,
+  "n_rolling_origins": 0,
+  "mean_mae_kern": null,
+  "mean_mae_bench": null,
+  "adoption_ok": false,
+  "adoption_reason": "failed minimum origins requirement (0 < 3)",
+  "cleaning_detection": null
+}

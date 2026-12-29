@@ -21,6 +21,7 @@ from refineguard.engineering.effectiveness import (
     ntu,
 )
 from refineguard.engineering.fouling_resistance import fouling_resistance
+from refineguard.engineering.geometry import shell_flow_area
 from refineguard.engineering.heat_duty import energy_balance_error, sensible_duty
 from refineguard.engineering.heat_transfer import actual_u_from_duty, clean_u_outside
 from refineguard.engineering.lmtd import check_terminal_approach, lmtd_counter
@@ -187,9 +188,9 @@ def evaluate_steady_point(
     Notes
     -----
     - Crude mass flow per tube per pass is ``m_cold / n_tubes_per_pass``.
-    - Shell cross-flow area uses the simplified Kern form
-      ``A_s = D_s * ((pitch - d_outer) / pitch) * (tube_length_per_pass / (n_baffles + 1))``
-      with assumption ID ``HT-09``.
+    - Shell cross-flow area uses the simplified estimate computed by
+      ``refineguard.engineering.geometry.shell_flow_area`` with assumption ID
+      ``HT-09``.
     - Fallback to the effectiveness route for ``U_act`` when LMTD/F is
       unavailable is deferred to Phase 5.
     """
@@ -283,13 +284,8 @@ def evaluate_steady_point(
     else:
         d_equiv = equivalent_diameter_square(geom.shell_pitch, geom.d_outer)
 
-    baffle_spacing = geom.tube_length_per_pass / (geom.n_baffles + 1)
-    shell_flow_area = (
-        geom.shell_diameter
-        * ((geom.shell_pitch - geom.d_outer) / geom.shell_pitch)
-        * baffle_spacing
-    )
-    g_shell = op.m_hot / shell_flow_area
+    flow_area = shell_flow_area(geom.shell_diameter, geom.shell_pitch, geom.d_outer)
+    g_shell = op.m_hot / flow_area
     h_shell_res = shell_h(
         g_shell=g_shell,
         d_equiv=d_equiv,

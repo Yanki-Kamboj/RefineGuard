@@ -20,9 +20,8 @@ provenance tag (see `Provenance` in
 
 - **Form:** `cp(T) = a0 + a1 * T + a2 * T²` (T in °C, cp in J/(kg·K)).
 - **Coefficients:** placeholder defaults `a0 = 1900.0`, `a1 = 3.0`, `a2 = 0.0`,
-  `t_ref_c = 20.0` (reference metadata only). Stored in
-  `configs/assumptions.yaml` under `cp_correlation`; passed as arguments to
-  keep the function pure.
+  `t_ref_c = 20.0` (reference metadata only). Stored in `configs/assumptions.yaml`
+  under the `PROP-02` entry; passed as arguments to keep the function pure.
 - **Validity range:** none established (placeholder).
 - **Provenance:** default (placeholder coefficients) or correlated (caller-supplied).
 - **Status:** assumed, verify before validation (placeholder linear form; replace with

@@ -1,1 +1,19 @@
-# Populated in Phase 2.
+# Operational and statistical thresholds. Keys must match the Thresholds
+# dataclass fields exactly (src/refineguard/config.py). Unknown keys are an error.
+f_warn: 0.80
+f_limit: 0.75
+balance_tolerance_pct: 5.0
+geometry_area_tolerance: 0.02
+steady_flow_rel: 0.02
+steady_temp_rate_c_per_h: 0.2
+steady_min_hours: 4.0
+reference_min_windows: 5
+reference_post_clean_hours: 72.0
+reference_min_steady_hours: 48.0
+mc_samples: 5000
+mc_convergence_tol: 0.02
+forecast_min_days: 60
+forecast_envelope_rel: 0.20
+economics_horizon_days: 90
+rf_negative_tol_sigma: 1.0
+stuck_window_hours: 6.0

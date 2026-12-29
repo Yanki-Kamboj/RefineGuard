@@ -1,0 +1,15 @@
+# PLACEHOLDER GEOMETRY. NOT PLANT DATA. Replace with verified datasheet values under a documented source.
+exchanger:
+  source: "placeholder"
+  n_tubes_per_pass: 120
+  n_passes: 2
+  tube_length_per_pass: 6.0
+  d_outer: 0.01905
+  d_inner: 0.0157
+  k_wall: 45.0
+  shell_pitch: 0.0254
+  shell_diameter: 0.5
+  n_baffles: 20
+  # Computed as n_tubes_per_pass * n_passes * tube_length_per_pass * pi * d_outer.
+  area_outside_datasheet: 86.1802
+  pitch_layout: "triangular"

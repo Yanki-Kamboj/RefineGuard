@@ -1,13 +1,142 @@
-# Populated in Phase 2.
-# Coefficient sets referenced by the property correlations (docs/correlations.md).
-# The engineering functions accept these as arguments (they never read files),
-# so this file documents the default values used by the application layer.
+# Assumptions register (machine-readable source of truth).
+# Mirrored by hand in docs/assumptions_register.md; consistency is checked by
+# tests/unit/test_config.py. Every entry must have the keys:
+#   value, unit, status, source, description
+# Valid statuses: assumed, datasheet, measured, verified, default.
 
-cp_correlation:
-  # Placeholder linear form: cp(T) = a0 + a1*T + a2*T^2, T in °C, cp in J/(kg·K).
-  # PROP-02: placeholder coefficients, NOT verified. Replace in Phase 2 review.
-  a0: 1900.0
-  a1: 3.0
-  a2: 0.0
-  t_ref_c: 20.0
-  note: "placeholder linear form; replace with verified correlation in Phase 2 review"
+ENERGY-01:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "First-law energy balance"
+  description: "Constant cp over the temperature interval; negligible heat loss to ambient."
+
+PROP-01:
+  value: 0.00075
+  unit: "1/K"
+  status: assumed
+  source: "API gravity definition; alpha ASSUMED, verify against ASTM D1250 tables"
+  description: "Density from API gravity: rho(T) = rho_60 * (1 - alpha * (T - 15.56)) with rho_60 = sg60 * 999.016 kg/m3 and sg60 = 141.5 / (API + 131.5)."
+
+PROP-02:
+  value:
+    a0: 1900.0
+    a1: 3.0
+    a2: 0.0
+    t_ref_c: 20.0
+  unit: "J/(kg·K)"
+  status: assumed
+  source: "Placeholder linear form; replace with verified correlation in Phase 2 review"
+  description: "Specific heat cp(T) = a0 + a1 * T + a2 * T^2 with T in degrees Celsius; placeholder coefficients."
+
+PROP-03:
+  value: 0.7
+  unit: "cSt"
+  status: assumed
+  source: "ASTM D341 Walther form; verify constant form against ASTM D341 before validation"
+  description: "Viscosity interpolation log10(log10(nu + 0.7)) = A - B * log10(T_K), fitted from two lab points; nu in cSt."
+
+PROP-04:
+  value: 0.13
+  unit: "W/(m·K)"
+  status: default
+  source: "Constant placeholder; replace with measured or correlated value"
+  description: "Thermal conductivity, temperature-independent in MVP."
+
+HT-01:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Standard LMTD derivation"
+  description: "Constant U and cp along the exchanger; single phase, no phase change."
+
+HT-02:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Bowman et al. (1940); verify against published charts during review"
+  description: "TEMA 1-2 F-factor: equal flow split across tube passes, no leakage, constant U."
+
+HT-03:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Effectiveness-NTU method for one shell pass with even tube passes"
+  description: "Constant U and heat capacity rates along the exchanger."
+
+HT-04:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Gnielinski and Sieder-Tate; verify coefficients and ranges against original sources"
+  description: "Tube-side turbulent correlations: Gnielinski for 3000 <= Re < 1e4 with 0.5 <= Pr <= 2000; Sieder-Tate turbulent for Re >= 1e4 with 0.7 <= Pr <= 16700."
+
+HT-05:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Sieder-Tate laminar form; transition handled by linear Nu interpolation"
+  description: "Tube-side laminar Nu for Re < 2100; transition band 2100 <= Re < 3000 interpolated with 30 percent relative uncertainty."
+
+HT-06:
+  value: 0.36
+  unit: "-"
+  status: assumed
+  source: "Commonly cited Kern-type form; verify against Kern (1950) or a current textbook"
+  description: "Shell-side Nu = 0.36 * Re^0.55 * Pr^(1/3) * (mu_b/mu_w)^0.14; assumed range 2000 <= Re <= 1e6 and 0.5 <= Pr <= 1000."
+
+HT-07:
+  value: 0.15
+  unit: "-"
+  status: assumed
+  source: "Model-form uncertainty estimate; verify"
+  description: "Segmental baffles, ideal cross-flow, no leakage or bypass streams; lognormal model-form sigma_ln = 0.15."
+
+HT-08:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Cylindrical wall resistance on the outside-area basis"
+  description: "Overall U network retains the thick-wall term (r_o * ln(r_o/r_i)) / k_wall; uniform wall temperature."
+
+HT-09:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Simplified estimate; replace with Kern full-bundle geometry in a later prompt"
+  description: "Shell cross-flow area A_s = clearance * D_s / 2 with clearance = ((pitch - d_outer) / pitch) * D_s."
+
+HYD-01:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Petukhov smooth-tube friction factor; 64/Re for laminar flow"
+  description: "Tube-side friction factor forms; roughness not supported in MVP."
+
+HYD-02:
+  value: 4.0
+  unit: "-"
+  status: assumed
+  source: "Kern-style return-loss allowance; verify against TEMA guidance"
+  description: "Tube-side return loss per pass = 4 * rho * v^2 / 2."
+
+HYD-03:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Not applied in MVP"
+  description: "No wall-viscosity correction applied to pressure drop."
+
+HYD-04:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Friction factor supplied by caller; Kern fit coefficients not verified"
+  description: "Shell-side pressure drop reported as a trend and ratio only, not as a design check."
+
+GEO-01:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "To be confirmed with datasheet"
+  description: "n_tubes_per_pass is tubes per single pass; total bundle tube length = n_tubes_per_pass * n_passes * tube_length_per_pass."

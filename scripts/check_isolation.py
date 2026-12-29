@@ -10,6 +10,7 @@ _FORBIDDEN_IMPORTS: tuple[str, ...] = (
     "refineguard.synthetic.truth_model",
     "refineguard.synthetic.sensor_model",
 )
+_FORBIDDEN_SYMBOLS: tuple[str, ...] = ("observed_and_truth",)
 
 
 def _is_forbidden_module(module_name: str | None) -> bool:
@@ -49,10 +50,25 @@ def find_isolation_violations(src_root: Path) -> list[str]:
                     violations.append(
                         f"{py_file}:{node.lineno}: forbidden import from {node.module!r}"
                     )
+                for alias in node.names:
+                    if alias.name in _FORBIDDEN_SYMBOLS:
+                        violations.append(
+                            f"{py_file}:{node.lineno}: forbidden symbol {alias.name!r}"
+                        )
+            elif isinstance(node, ast.Name) and node.id in _FORBIDDEN_SYMBOLS:
+                violations.append(
+                    f"{py_file}:{node.lineno}: forbidden symbol {node.id!r}"
+                )
+            elif isinstance(node, ast.Attribute) and node.attr in _FORBIDDEN_SYMBOLS:
+                violations.append(
+                    f"{py_file}:{node.lineno}: forbidden attribute {node.attr!r}"
+                )
             elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                if "ground_truth" in node.value:
+                if "ground_truth" in node.value or any(
+                    sym in node.value for sym in _FORBIDDEN_SYMBOLS
+                ):
                     violations.append(
-                        f"{py_file}:{node.lineno}: forbidden reference to 'ground_truth'"
+                        f"{py_file}:{node.lineno}: forbidden reference {node.value!r}"
                     )
 
     return violations

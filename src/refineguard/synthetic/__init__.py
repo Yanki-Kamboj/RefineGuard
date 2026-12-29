@@ -1,1 +1,1 @@
-"""Synthetic plant data generation and ground-truth scenario modeling."""
+"""Isolated synthetic plant data generator (test-only; never imported by analysis code)."""

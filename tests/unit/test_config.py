@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
+import yaml
 
 from refineguard.config import Thresholds, assumption, load_assumptions, load_thresholds
 
@@ -46,6 +48,17 @@ def test_load_thresholds_real_file() -> None:
     assert thresholds.mc_samples == 5000
     assert thresholds.stuck_window_hours == 6.0
     assert thresholds.f_warn == 0.80
+    assert thresholds.temp_min_c == -50.0
+    assert thresholds.temp_max_c == 500.0
+    assert thresholds.flow_max_kg_s == 500.0
+
+
+def test_thresholds_yaml_keys_match_dataclass() -> None:
+    raw = yaml.safe_load((CONFIGS / "thresholds.yaml").read_text(encoding="utf-8"))
+    assert isinstance(raw, dict)
+    yaml_keys = set(raw.keys())
+    dc_keys = {f.name for f in fields(Thresholds)}
+    assert yaml_keys == dc_keys
 
 
 def test_load_assumptions_invalid_status(tmp_path: Path) -> None:

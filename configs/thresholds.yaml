@@ -17,3 +17,6 @@ forecast_envelope_rel: 0.20
 economics_horizon_days: 90
 rf_negative_tol_sigma: 1.0
 stuck_window_hours: 6.0
+temp_min_c: -50.0
+temp_max_c: 500.0
+flow_max_kg_s: 500.0

@@ -45,6 +45,9 @@ class Thresholds:
     economics_horizon_days: int = 90
     rf_negative_tol_sigma: float = 1.0
     stuck_window_hours: float = 6.0
+    temp_min_c: float = -50.0
+    temp_max_c: float = 500.0
+    flow_max_kg_s: float = 500.0
 
 
 def load_thresholds(path: Path) -> Thresholds:

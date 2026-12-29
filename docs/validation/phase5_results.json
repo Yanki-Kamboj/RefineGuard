@@ -1,0 +1,146 @@
+{
+  "normal_operation": {
+    "seed": 101,
+    "analysis_sha256": "98a30c02758e8904de808c0265b91c291150350e0baef6eff8c70f35de47653e",
+    "kappa": null,
+    "n_qualifying_windows": 0,
+    "n_candidate_windows": 0,
+    "mode": "relative",
+    "n_steady_rows": 177,
+    "class_counts_steady": {
+      "normal_variation": 100,
+      "instrument_suspect": 77
+    },
+    "trend_diagnosis": "normal_variation",
+    "trend_evidence": [
+      "no trend: Theil-Sen slope=-9.296e-08 m2\u00b7K/(W\u00b7day), Mann-Kendall p=0.2784"
+    ],
+    "rf_median_steady_m2kw": -6.513669989242346e-05,
+    "mc_p5_p95_width_median_m2kw": 0.00031048682064640994,
+    "criteria": [
+      {
+        "criterion": "zero confirmed_deterioration_trend on steady records",
+        "actual": "normal_variation",
+        "threshold": "not confirmed_deterioration_trend",
+        "status": "pass"
+      }
+    ],
+    "truth_comparison": {
+      "truth_available": true,
+      "scenario": "normal_operation",
+      "n_steady_compared": 175,
+      "rf_mae_m2kw": 6.439531459237667e-05
+    }
+  },
+  "gradual_fouling": {
+    "seed": 202,
+    "analysis_sha256": "b4dcdcf7ab195999cbb3b3e55703abe25f8c964c4a10fb1ace1548d9a4e0afa7",
+    "kappa": null,
+    "n_qualifying_windows": 0,
+    "n_candidate_windows": 0,
+    "mode": "relative",
+    "n_steady_rows": 309,
+    "class_counts_steady": {
+      "normal_variation": 160,
+      "instrument_suspect": 149
+    },
+    "trend_diagnosis": "possible_fouling",
+    "trend_evidence": [
+      "Theil-Sen slope=1.038e-07 m2\u00b7K/(W\u00b7day) > 0, not confirmed (instrument_suspect flags present in window)"
+    ],
+    "rf_median_steady_m2kw": 1.2643855008238154e-05,
+    "mc_p5_p95_width_median_m2kw": 0.00031159588729508464,
+    "criteria": [
+      {
+        "criterion": "recovered b within 30% of b_true",
+        "actual": "trend=possible_fouling (Theil-Sen slope=1.038e-07 m2\u00b7K/(W\u00b7day) > 0, not confirmed (instrument_suspect flags present in window))",
+        "threshold": "within 30% of b_true",
+        "status": "deferred"
+      }
+    ],
+    "truth_comparison": {
+      "truth_available": true,
+      "scenario": "gradual_fouling",
+      "n_steady_compared": 308,
+      "rf_mae_m2kw": 2.6343899764337304e-05
+    }
+  },
+  "cleaning_partial": {
+    "seed": 303,
+    "analysis_sha256": "548dd145a7d1391fbba431029865ea3d6136cef6d7b930b27bf192d4b5af4249",
+    "kappa": null,
+    "n_qualifying_windows": 0,
+    "n_candidate_windows": 0,
+    "mode": "relative",
+    "n_steady_rows": 311,
+    "class_counts_steady": {
+      "normal_variation": 181,
+      "instrument_suspect": 130
+    },
+    "trend_diagnosis": "normal_variation",
+    "trend_evidence": [
+      "no trend: Theil-Sen slope=-4.743e-07 m2\u00b7K/(W\u00b7day), Mann-Kendall p=0.0000"
+    ],
+    "rf_median_steady_m2kw": -0.00013997092661434288,
+    "mc_p5_p95_width_median_m2kw": 0.00031050640636305545,
+    "criteria": [
+      {
+        "criterion": "qualified post-clean reference windows >= 1",
+        "actual": 0,
+        "threshold": ">= 1",
+        "status": "fail"
+      },
+      {
+        "criterion": "recovered eta_clean within +/-0.10 of truth",
+        "actual": "mode=relative, n_qualified=0",
+        "threshold": "+/-0.10 (deferred to Phase 7 economics/forecast)",
+        "status": "deferred"
+      }
+    ],
+    "truth_comparison": {
+      "truth_available": true,
+      "scenario": "cleaning_partial",
+      "n_steady_compared": 309,
+      "rf_mae_m2kw": 0.00015395808020766824
+    }
+  },
+  "sensor_drift_no_fouling": {
+    "seed": 404,
+    "analysis_sha256": "8133773b4e30537b49c79df786682d1f6f7a1f170e283ed9296822e67f52965b",
+    "kappa": null,
+    "n_qualifying_windows": 0,
+    "n_candidate_windows": 0,
+    "mode": "relative",
+    "n_steady_rows": 232,
+    "class_counts_steady": {
+      "normal_variation": 139,
+      "instrument_suspect": 93
+    },
+    "trend_diagnosis": "normal_variation",
+    "trend_evidence": [
+      "no trend: Theil-Sen slope=-3.504e-07 m2\u00b7K/(W\u00b7day), Mann-Kendall p=0.0000"
+    ],
+    "rf_median_steady_m2kw": -4.411115996326236e-05,
+    "mc_p5_p95_width_median_m2kw": 0.00031018624763839053,
+    "criteria": [
+      {
+        "criterion": "zero possible_fouling trend classes",
+        "actual": "normal_variation",
+        "threshold": "not possible_fouling",
+        "status": "pass"
+      },
+      {
+        "criterion": "instrument_suspect flagged on t_cold_out evidence",
+        "actual": 1635,
+        "threshold": ">= 1",
+        "status": "pass"
+      }
+    ],
+    "truth_comparison": {
+      "truth_available": true,
+      "scenario": "sensor_drift_no_fouling",
+      "n_steady_compared": 231,
+      "rf_mae_m2kw": 4.593878127000912e-05
+    }
+  }
+}

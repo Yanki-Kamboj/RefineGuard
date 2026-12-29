@@ -1,0 +1,13 @@
+# Populated in Phase 2.
+# Coefficient sets referenced by the property correlations (docs/correlations.md).
+# The engineering functions accept these as arguments (they never read files),
+# so this file documents the default values used by the application layer.
+
+cp_correlation:
+  # Placeholder linear form: cp(T) = a0 + a1*T + a2*T^2, T in °C, cp in J/(kg·K).
+  # PROP-02: placeholder coefficients, NOT verified. Replace in Phase 2 review.
+  a0: 1900.0
+  a1: 3.0
+  a2: 0.0
+  t_ref_c: 20.0
+  note: "placeholder linear form; replace with verified correlation in Phase 2 review"

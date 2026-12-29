@@ -25,6 +25,7 @@ This table is maintained by hand from `configs/assumptions.yaml` (the machine-re
 | HYD-03 | No wall-viscosity correction applied to pressure drop. | — | - | assumed | Not applied in MVP. |
 | HYD-04 | Shell-side pressure drop reported as a trend and ratio only, not as a design check. | — | - | assumed | Friction factor supplied by caller; Kern fit coefficients not verified. |
 | GEO-01 | n_tubes_per_pass is tubes per single pass; total bundle tube length = n_tubes_per_pass * n_passes * tube_length_per_pass. | — | - | assumed | To be confirmed with datasheet. |
+| REF-01 | Calibration factor kappa = median(u_act / u_clean_phys) across independent non-trending post-cleaning windows; bootstrap 5th-95th half-width uncertainty. | — | - | assumed | Clean-reference calibration over post-cleaning steady windows. |
 
 ## Pending verification
 

@@ -154,3 +154,10 @@ GEO-01:
   status: assumed
   source: "To be confirmed with datasheet"
   description: "n_tubes_per_pass is tubes per single pass; total bundle tube length = n_tubes_per_pass * n_passes * tube_length_per_pass."
+
+REF-01:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Clean-reference calibration over post-cleaning steady windows"
+  description: "Calibration factor kappa = median(u_act / u_clean_phys) across independent non-trending post-cleaning windows; bootstrap 5th-95th half-width uncertainty."

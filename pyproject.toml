@@ -50,7 +50,7 @@ strict = true
 python_version = "3.11"
 
 [[tool.mypy.overrides]]
-module = ["pandas.*"]
+module = ["pandas.*", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

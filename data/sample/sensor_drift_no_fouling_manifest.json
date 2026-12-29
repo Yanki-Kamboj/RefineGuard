@@ -1,0 +1,7 @@
+{
+  "scenario": "sensor_drift_no_fouling",
+  "seed": 404,
+  "generator_version": "0.1.0",
+  "truth_param_hash": "c01b21b6a41368cc2826e4f96b9e0da164cb27de93ac19be2bc85622d07a5cd5",
+  "model_disclaimer": "Synthetic scenario. Not plant data."
+}

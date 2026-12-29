@@ -1,0 +1,7 @@
+{
+  "scenario": "cleaning_partial",
+  "seed": 303,
+  "generator_version": "0.1.0",
+  "truth_param_hash": "28b34f56a99deadfd0462bb61540ed3da2d3cb431650efba9b050566f783b8d9",
+  "model_disclaimer": "Synthetic scenario. Not plant data."
+}

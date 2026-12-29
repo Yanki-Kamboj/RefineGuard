@@ -1,0 +1,33 @@
+# PLACEHOLDER SYNTHETIC SCENARIO. NOT PLANT DATA.
+name: "gradual_fouling"
+description: "240-day gradual Kern-Seaton fouling with stochastic gamma increments and no cleaning."
+seed: 202
+duration_days: 240
+step_minutes: 60
+
+truth:
+  a_true: 1.5e-8
+  b_true: 0.0008
+  gamma_shape: 50.0
+  eta_clean_mean: 0.8
+  eta_clean_sd: 0.05
+  c_shell: 0.25
+  viscosity_b: 1500.0
+  bypass_fraction_mean: 0.02
+
+driving:
+  crude_flow_mean_kg_s: 60.0
+  crude_flow_amplitude_rel: 0.05
+  hot_flow_mean_kg_s: 55.0
+  hot_flow_amplitude_rel: 0.05
+  t_hot_in_mean_c: 300.0
+  t_cold_in_mean_c: 150.0
+  flow_variation_period_days: 14.0
+
+cleaning_days: []
+
+sensors: {}
+
+expected:
+  fouling_trend: "gradual_asymptotic"
+  note: "Acceptance criteria are defined in docs/synthetic_acceptance_criteria.md. Do not use this block in analysis code."

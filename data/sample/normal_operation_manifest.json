@@ -1,0 +1,7 @@
+{
+  "scenario": "normal_operation",
+  "seed": 101,
+  "generator_version": "0.1.0",
+  "truth_param_hash": "417682f0915bc64a8442ebd0be625cd6c1ba0accd0d2a5b13b6a66c3ba519138",
+  "model_disclaimer": "Synthetic scenario. Not plant data."
+}

@@ -1,0 +1,7 @@
+{
+  "scenario": "gradual_fouling",
+  "seed": 202,
+  "generator_version": "0.1.0",
+  "truth_param_hash": "36d3e3b9ede51245bb465b7805c1c9db42b19541d5b775ac35d4fcc46aa38ff7",
+  "model_disclaimer": "Synthetic scenario. Not plant data."
+}

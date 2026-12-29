@@ -8,6 +8,7 @@ import pytest
 
 from refineguard.engineering.units import (
     degC_to_K,
+    degF_to_degC,
     degF_to_K,
     psi_to_kPa,
     require_finite,
@@ -54,6 +55,12 @@ def test_require_finite_accepts_valid() -> None:
 def test_degF_to_K() -> None:  # noqa: N802
     assert degF_to_K(32.0) == pytest.approx(273.15, abs=1e-9)
     assert degF_to_K(212.0) == pytest.approx(373.15, abs=1e-9)
+
+
+def test_degF_to_degC() -> None:  # noqa: N802
+    assert degF_to_degC(212.0) == pytest.approx(100.0, abs=1e-9)
+    assert degF_to_degC(32.0) == pytest.approx(0.0, abs=1e-9)
+    assert degF_to_degC(-40.0) == pytest.approx(-40.0, abs=1e-9)
 
 
 def test_degC_to_K() -> None:  # noqa: N802

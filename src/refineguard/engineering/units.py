@@ -91,6 +91,31 @@ def degF_to_K(t: float) -> float:  # noqa: N802
     return (t - 32.0) * 5.0 / 9.0 + _ZERO_C_IN_K
 
 
+def degF_to_degC(t: float) -> float:  # noqa: N802
+    """Convert temperature from degrees Fahrenheit to degrees Celsius.
+
+    Formula
+    -------
+    ``C = (t - 32) * 5 / 9``
+
+    References
+    ----------
+    Exact Fahrenheit-Celsius scale factor (5/9) and offset (32 °F = 0 °C).
+
+    Parameters
+    ----------
+    t : float
+        Temperature in degrees Fahrenheit.
+
+    Returns
+    -------
+    float
+        Temperature in degrees Celsius.
+    """
+    require_finite("t", t)
+    return (t - 32.0) * 5.0 / 9.0
+
+
 def degC_to_K(t: float) -> float:  # noqa: N802
     """Convert temperature from degrees Celsius to Kelvin.
 

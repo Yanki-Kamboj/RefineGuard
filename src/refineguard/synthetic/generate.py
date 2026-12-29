@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from refineguard import __version__
 from refineguard.data.geometry_io import load_exchanger
@@ -53,7 +57,12 @@ def generate_dataset(
     obs_out["timestamp"] = obs_out["timestamp"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     obs_out.to_csv(obs_path, index=False)
 
-    truth_df.to_parquet(truth_path, index=False)
+    truth_table = pa.Table.from_pandas(truth_df, preserve_index=False)
+    truth_params_meta = json.dumps(dataclasses.asdict(scenario.truth))
+    existing_meta = truth_table.schema.metadata or {}
+    merged_meta = {**existing_meta, b"truth_params_json": truth_params_meta.encode("utf-8")}
+    truth_table = truth_table.replace_schema_metadata(merged_meta)
+    pq.write_table(truth_table, truth_path)
 
     yaml_bytes = scenario_path.read_bytes()
     yaml_hash = hashlib.sha256(yaml_bytes).hexdigest()

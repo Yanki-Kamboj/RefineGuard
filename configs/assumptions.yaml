@@ -106,6 +106,20 @@ HT-09:
   source: "Simplified estimate; replace with Kern full-bundle geometry in a later prompt"
   description: "Shell cross-flow area A_s = clearance * D_s / 2 with clearance = ((pitch - d_outer) / pitch) * D_s."
 
+HT-10:
+  value: 0.9
+  unit: "-"
+  status: assumed
+  source: "Placeholder wall-viscosity ratio in series.py"
+  description: "Tube-side wall viscosity estimated as 0.9 * mu_cold_bulk; default cold density 800 kg/m3 when rho_cold not supplied."
+
+HT-11:
+  value: null
+  unit: "-"
+  status: default
+  source: "Placeholder hot-side fluid properties in series.py"
+  description: "Default hot-side properties in MVP: rho_hot=780 kg/m3, k_hot=0.12 W/(m*K), mu_hot_bulk=0.002 Pa*s, mu_hot_wall=0.9*mu_hot_bulk."
+
 HYD-01:
   value: null
   unit: "-"

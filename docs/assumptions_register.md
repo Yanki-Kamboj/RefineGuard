@@ -18,6 +18,8 @@ This table is maintained by hand from `configs/assumptions.yaml` (the machine-re
 | HT-07 | Segmental baffles, ideal cross-flow, no leakage or bypass streams; lognormal model-form sigma_ln = 0.15. | 0.15 | - | assumed | Model-form uncertainty estimate; verify. |
 | HT-08 | Overall U network retains the thick-wall term (r_o * ln(r_o/r_i)) / k_wall; uniform wall temperature. | — | - | assumed | Cylindrical wall resistance on the outside-area basis. |
 | HT-09 | Shell cross-flow area A_s = clearance * D_s / 2 with clearance = ((pitch - d_outer) / pitch) * D_s. | — | - | assumed | Simplified estimate; replace with Kern full-bundle geometry in a later prompt. |
+| HT-10 | Tube-side wall viscosity estimated as 0.9 * mu_cold_bulk; default cold density 800 kg/m3 when rho_cold not supplied. | 0.9 | - | assumed | Placeholder wall-viscosity ratio in series.py. |
+| HT-11 | Default hot-side properties in MVP: rho_hot=780 kg/m3, k_hot=0.12 W/(m*K), mu_hot_bulk=0.002 Pa*s, mu_hot_wall=0.9*mu_hot_bulk. | — | - | default | Placeholder hot-side fluid properties in series.py. |
 | HYD-01 | Tube-side friction factor forms; roughness not supported in MVP. | — | - | assumed | Petukhov smooth-tube friction factor; 64/Re for laminar flow. |
 | HYD-02 | Tube-side return loss per pass = 4 * rho * v² / 2. | 4.0 | - | assumed | Kern-style return-loss allowance; verify against TEMA guidance. |
 | HYD-03 | No wall-viscosity correction applied to pressure drop. | — | - | assumed | Not applied in MVP. |

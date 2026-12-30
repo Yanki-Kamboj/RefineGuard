@@ -112,3 +112,36 @@ def test_api_does_not_import_analysis_modules_directly() -> None:
         "API layer must go through services/ rather than importing engineering/analysis/synthetic: "
         + "; ".join(violations)
     )
+
+
+def test_app_does_not_import_physics_or_analysis_directly() -> None:
+    app_dir = PROJECT_ROOT / "app"
+    assert app_dir.is_dir(), f"expected app directory {app_dir} to exist"
+    forbidden = (
+        "refineguard.engineering",
+        "refineguard.analysis",
+        "refineguard.economics",
+        "refineguard.forecasting",
+        "refineguard.synthetic",
+    )
+    violations: list[str] = []
+    for py_file in sorted(app_dir.rglob("*.py")):
+        tree = ast.parse(py_file.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if any(
+                        alias.name == f or alias.name.startswith(f + ".") for f in forbidden
+                    ):
+                        violations.append(f"{py_file}: 'import {alias.name}' (line {node.lineno})")
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                module = node.module or ""
+                if any(module == f or module.startswith(f + ".") for f in forbidden):
+                    violations.append(
+                        f"{py_file}: 'from {module} import ...' (line {node.lineno})"
+                    )
+
+    assert not violations, (
+        "Streamlit app must go through app/components/client.py rather than importing "
+        "engineering/analysis/economics/forecasting/synthetic: " + "; ".join(violations)
+    )

@@ -17,3 +17,11 @@ Start the FastAPI development server with:
 ```bash
 uvicorn "refineguard.api.main:create_app" --factory
 ```
+
+## Running the Dashboard
+
+Start the Streamlit dashboard (uses `REFINEGUARD_API_URL` if set, otherwise direct SQLite/service access):
+
+```bash
+streamlit run app/Home.py
+```

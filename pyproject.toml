@@ -55,8 +55,14 @@ strict = true
 python_version = "3.11"
 
 [[tool.mypy.overrides]]
-module = ["pandas.*", "scipy.*", "pyarrow.*"]
+module = ["pandas.*", "scipy.*", "pyarrow.*", "streamlit.*"]
 ignore_missing_imports = true
+
+# Streamlit UI pages and banner rendering modules call st.* and are excluded from mypy strict;
+# pure UI modules (display.py, client.py, charts.py, overview_logic.py) remain in mypy strict scope.
+[[tool.mypy.overrides]]
+module = ["app.Home", "app.pages.*", "app.components.banners"]
+ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

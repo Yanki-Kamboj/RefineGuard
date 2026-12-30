@@ -1,0 +1,8 @@
+{
+  "scenario": "sensor_drift_no_fouling",
+  "applicable": false,
+  "status_note": "not applicable: no fouling growth to decide on",
+  "mk_s_stat": -9207.0,
+  "mk_p_value": 4.4649570795212376e-15,
+  "forbidden_words_found": false
+}

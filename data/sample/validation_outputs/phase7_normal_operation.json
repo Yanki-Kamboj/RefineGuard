@@ -1,0 +1,8 @@
+{
+  "scenario": "normal_operation",
+  "applicable": false,
+  "status_note": "not applicable: no fouling growth to decide on",
+  "mk_s_stat": -841.0,
+  "mk_p_value": 0.27838866863713385,
+  "forbidden_words_found": false
+}

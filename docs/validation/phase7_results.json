@@ -1,0 +1,231 @@
+{
+  "worked_example": {
+    "dq_kw_code": 293.354283799473,
+    "dq_kw_ref": 293.354283799473,
+    "cost_per_h_code": 12.424416725624742,
+    "cost_per_h_ref": 12.424416725624742,
+    "max_rel_error": 0.0,
+    "passed": true
+  },
+  "criteria": [
+    {
+      "criterion": "Worked example reproduction within 1 %",
+      "actual": "max_rel_error=0.000e+00",
+      "threshold": "<= 0.01",
+      "status": "pass"
+    },
+    {
+      "criterion": "Recommendation state never contains forbidden words",
+      "actual": "forbidden_words_found=False",
+      "threshold": "False across all scenarios",
+      "status": "pass"
+    },
+    {
+      "criterion": "Truth decision sign agrees with recommendation state for >= 1 scenario",
+      "actual": "gradual_fouling=disagreement (code=suppressed, truth=favor_continue); cleaning_partial=disagreement (code=suppressed, truth=favor_continue)",
+      "threshold": ">= 1 agreement",
+      "status": "fail"
+    },
+    {
+      "criterion": "Monte Carlo invalid fraction for b sampling <= 5 %",
+      "actual": "max_invalid_fraction=50.050%, raw_mc_failed=True",
+      "threshold": "<= 5.0%",
+      "status": "fail"
+    }
+  ],
+  "scenarios": {
+    "normal_operation": {
+      "scenario": "normal_operation",
+      "applicable": false,
+      "status_note": "not applicable: no fouling growth to decide on",
+      "mk_s_stat": -841.0,
+      "mk_p_value": 0.27838866863713385,
+      "forbidden_words_found": false,
+      "analysis_sha256": "dca3d2d0d001edad8ce8a9419957bb34708bafdeef459a09fe598a6618d550b3",
+      "truth_eval": {
+        "truth_comparison": "not applicable: no fouling growth to decide on",
+        "agreement": "not applicable"
+      }
+    },
+    "gradual_fouling": {
+      "scenario": "gradual_fouling",
+      "applicable": true,
+      "seed": 202,
+      "n_draws": 2000,
+      "mc_seed": 0,
+      "interval_label": "P10-P90",
+      "forecast_gate_state": "benchmark_only",
+      "forecast_gate_reasons": [
+        "failed minimum origins requirement (1 < 3)"
+      ],
+      "a_fit": 4.737496310681665e-09,
+      "b_fit": 1.000000000000501e-12,
+      "eta_est_used": 0.8,
+      "raw_mc_failed": true,
+      "raw_mc_error": "Invalid (a, b) growth draws fraction 50.000% exceeds 5 % limit (1000/2000 draws had b <= 0 or a < 0).",
+      "raw_invalid_growth_fraction": 0.5,
+      "p_clean_better": 0.0,
+      "delta_j_p10": 84936.6584951039,
+      "delta_j_p50": 105405.75877305778,
+      "delta_j_p90": 129547.73603146526,
+      "b_star": null,
+      "top_driver": "downtime_h",
+      "spearman_ranking": [
+        [
+          "downtime_h",
+          0.6244771426192857
+        ],
+        [
+          "c_clean",
+          0.5461539540384885
+        ],
+        [
+          "margin_per_h",
+          0.5001820415455104
+        ],
+        [
+          "fuel_price_per_gj",
+          -0.037299756324939086
+        ],
+        [
+          "b_growth",
+          0.031188433797108447
+        ],
+        [
+          "eta_clean",
+          -0.022758202189550547
+        ],
+        [
+          "furnace_efficiency",
+          0.017300318825079708
+        ]
+      ],
+      "recommendation": {
+        "state": "suppressed",
+        "text": "No economic recommendation: forecast not supported.",
+        "reasons": [
+          "forecast_state=benchmark_only"
+        ]
+      },
+      "ungated_recommendation": {
+        "state": "cleaning_not_supported",
+        "text": "Cleaning not supported under current assumptions.",
+        "reasons": [
+          "clean_later_unavailable",
+          "p_clean_better_below_threshold"
+        ]
+      },
+      "forbidden_words_found": false,
+      "analysis_sha256": "a7f980d5f0c72b0424a8df005fa9641027a0b15098b9fede509ca5f0949501bf",
+      "truth_eval": {
+        "a_true": 1.5e-08,
+        "b_true": 0.0008,
+        "eta_true": 0.8,
+        "delta_j_truth": 106791.7839059508,
+        "truth_sign": "favor_continue",
+        "code_recommendation_state": "suppressed",
+        "code_sign": "no_decision_sign",
+        "agreement": "disagreement",
+        "ungated_recommendation_state": "cleaning_not_supported",
+        "ungated_agreement": "agreement"
+      }
+    },
+    "cleaning_partial": {
+      "scenario": "cleaning_partial",
+      "applicable": true,
+      "seed": 303,
+      "n_draws": 2000,
+      "mc_seed": 0,
+      "interval_label": "P10-P90",
+      "forecast_gate_state": "benchmark_only",
+      "forecast_gate_reasons": [
+        "no significant growth trend",
+        "failed minimum origins requirement (1 < 3)"
+      ],
+      "a_fit": 3.178920053490522e-13,
+      "b_fit": 0.14793000915863297,
+      "eta_est_used": 0.7400775179747372,
+      "raw_mc_failed": true,
+      "raw_mc_error": "Invalid (a, b) growth draws fraction 50.050% exceeds 5 % limit (1001/2000 draws had b <= 0 or a < 0).",
+      "raw_invalid_growth_fraction": 0.5005,
+      "p_clean_better": 0.0,
+      "delta_j_p10": 86668.91959267981,
+      "delta_j_p50": 107040.44424825278,
+      "delta_j_p90": 131011.88999729634,
+      "b_star": null,
+      "top_driver": "downtime_h",
+      "spearman_ranking": [
+        [
+          "downtime_h",
+          0.6248767532191883
+        ],
+        [
+          "c_clean",
+          0.5459427209856802
+        ],
+        [
+          "margin_per_h",
+          0.5006716011679003
+        ],
+        [
+          "b_growth",
+          -0.0352650568162642
+        ],
+        [
+          "fuel_price_per_gj",
+          -0.015914775978693993
+        ],
+        [
+          "furnace_efficiency",
+          0.015295175323793831
+        ],
+        [
+          "eta_clean",
+          0.008345622586405647
+        ]
+      ],
+      "recommendation": {
+        "state": "suppressed",
+        "text": "No economic recommendation: forecast not supported.",
+        "reasons": [
+          "forecast_state=benchmark_only"
+        ]
+      },
+      "ungated_recommendation": {
+        "state": "cleaning_not_supported",
+        "text": "Cleaning not supported under current assumptions.",
+        "reasons": [
+          "clean_later_unavailable",
+          "p_clean_better_below_threshold"
+        ]
+      },
+      "forbidden_words_found": false,
+      "analysis_sha256": "2d5eeea9c39ae744d68c3093e3ce42817f946205dabc71fbed6d57274e3b7173",
+      "truth_eval": {
+        "a_true": 1.5e-08,
+        "b_true": 0.0008,
+        "eta_true": 0.8,
+        "delta_j_truth": 106772.32784209978,
+        "truth_sign": "favor_continue",
+        "code_recommendation_state": "suppressed",
+        "code_sign": "no_decision_sign",
+        "agreement": "disagreement",
+        "ungated_recommendation_state": "cleaning_not_supported",
+        "ungated_agreement": "agreement"
+      }
+    },
+    "sensor_drift_no_fouling": {
+      "scenario": "sensor_drift_no_fouling",
+      "applicable": false,
+      "status_note": "not applicable: no fouling growth to decide on",
+      "mk_s_stat": -9207.0,
+      "mk_p_value": 4.4649570795212376e-15,
+      "forbidden_words_found": false,
+      "analysis_sha256": "045cc296b6079df796c50bb878be9edaf9d9f416499f26fb0517179c95c69ac0",
+      "truth_eval": {
+        "truth_comparison": "not applicable: no fouling growth to decide on",
+        "agreement": "not applicable"
+      }
+    }
+  }
+}

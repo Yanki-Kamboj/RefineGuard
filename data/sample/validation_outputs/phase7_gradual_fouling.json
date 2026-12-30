@@ -1,0 +1,70 @@
+{
+  "scenario": "gradual_fouling",
+  "applicable": true,
+  "seed": 202,
+  "n_draws": 2000,
+  "mc_seed": 0,
+  "interval_label": "P10-P90",
+  "forecast_gate_state": "benchmark_only",
+  "forecast_gate_reasons": [
+    "failed minimum origins requirement (1 < 3)"
+  ],
+  "a_fit": 4.737496310681665e-09,
+  "b_fit": 1.000000000000501e-12,
+  "eta_est_used": 0.8,
+  "raw_mc_failed": true,
+  "raw_mc_error": "Invalid (a, b) growth draws fraction 50.000% exceeds 5 % limit (1000/2000 draws had b <= 0 or a < 0).",
+  "raw_invalid_growth_fraction": 0.5,
+  "p_clean_better": 0.0,
+  "delta_j_p10": 84936.6584951039,
+  "delta_j_p50": 105405.75877305778,
+  "delta_j_p90": 129547.73603146526,
+  "b_star": null,
+  "top_driver": "downtime_h",
+  "spearman_ranking": [
+    [
+      "downtime_h",
+      0.6244771426192857
+    ],
+    [
+      "c_clean",
+      0.5461539540384885
+    ],
+    [
+      "margin_per_h",
+      0.5001820415455104
+    ],
+    [
+      "fuel_price_per_gj",
+      -0.037299756324939086
+    ],
+    [
+      "b_growth",
+      0.031188433797108447
+    ],
+    [
+      "eta_clean",
+      -0.022758202189550547
+    ],
+    [
+      "furnace_efficiency",
+      0.017300318825079708
+    ]
+  ],
+  "recommendation": {
+    "state": "suppressed",
+    "text": "No economic recommendation: forecast not supported.",
+    "reasons": [
+      "forecast_state=benchmark_only"
+    ]
+  },
+  "ungated_recommendation": {
+    "state": "cleaning_not_supported",
+    "text": "Cleaning not supported under current assumptions.",
+    "reasons": [
+      "clean_later_unavailable",
+      "p_clean_better_below_threshold"
+    ]
+  },
+  "forbidden_words_found": false
+}

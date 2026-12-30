@@ -116,6 +116,7 @@ class DecisionRecord:
     recommendation_state: str
     recommendation_text: str
     top_driver: str | None
+    details_json: str | None = None
 
 
 class ExchangerRepo:
@@ -468,6 +469,7 @@ class DecisionRepo:
         recommendation_state: str,
         recommendation_text: str,
         top_driver: str | None,
+        details_json: str | None = None,
     ) -> int:
         orm = DecisionResult(
             run_id=run_id,
@@ -479,6 +481,7 @@ class DecisionRepo:
             recommendation_state=recommendation_state,
             recommendation_text=recommendation_text,
             top_driver=top_driver,
+            details_json=details_json,
         )
         self._session.add(orm)
         self._session.flush()
@@ -507,4 +510,5 @@ class DecisionRepo:
             recommendation_state=orm.recommendation_state,
             recommendation_text=orm.recommendation_text,
             top_driver=orm.top_driver,
+            details_json=orm.details_json,
         )

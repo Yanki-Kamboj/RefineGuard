@@ -100,3 +100,27 @@ def test_banner_helpers_without_streamlit() -> None:
     assert "validated on industrial plant data" in disclaimer.lower() or (
         "not validated on plant data" in disclaimer.lower()
     )
+
+
+def test_no_forbidden_terms_in_app_directory() -> None:
+    from pathlib import Path
+
+    app_root = Path(__file__).resolve().parents[2] / "app"
+    forbidden = (
+        "digital twin",
+        "shutdown",
+        "must clean",
+        "schedule",
+        "accurate to",
+        "predicts failure",
+    )
+    hits: list[str] = []
+    for py_file in sorted(app_root.rglob("*.py")):
+        if py_file.name == "banners.py":
+            continue
+        text = py_file.read_text(encoding="utf-8").lower()
+        for phrase in forbidden:
+            if phrase in text:
+                hits.append(f"{py_file}: contains {phrase!r}")
+
+    assert not hits, f"Forbidden UI terms found outside banners.py: {hits}"

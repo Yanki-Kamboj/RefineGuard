@@ -20,6 +20,7 @@ from refineguard.db.repositories import ExchangerRepo
 from refineguard.db.session import init_db, make_engine, make_session_factory
 from refineguard.services.analysis_service import (
     get_dashboard_payload,
+    get_decision_payload,
     get_forecast_payload,
     get_reference_windows_payload,
     get_steady_results_page,
@@ -70,6 +71,10 @@ class DataSource(ABC):
     @abstractmethod
     def forecast(self, exchanger_id: str) -> dict[str, Any]:
         """Fetch forecast gate state and fitted parameters for the latest complete run."""
+
+    @abstractmethod
+    def decision(self, exchanger_id: str) -> dict[str, Any]:
+        """Fetch economic cleaning decision payload for the latest complete run."""
 
 
 class ApiSource(DataSource):
@@ -146,6 +151,14 @@ class ApiSource(DataSource):
     def forecast(self, exchanger_id: str) -> dict[str, Any]:
         with httpx.Client(base_url=self._base_url, timeout=self._timeout) as client:
             resp = client.get(f"/api/v1/exchangers/{exchanger_id}/forecast")
+            if resp.status_code == 409:
+                return {"status": "no_complete_run"}
+            resp.raise_for_status()
+            return dict(resp.json())
+
+    def decision(self, exchanger_id: str) -> dict[str, Any]:
+        with httpx.Client(base_url=self._base_url, timeout=self._timeout) as client:
+            resp = client.get(f"/api/v1/exchangers/{exchanger_id}/decision")
             if resp.status_code == 409:
                 return {"status": "no_complete_run"}
             resp.raise_for_status()
@@ -374,6 +387,10 @@ class ServiceSource(DataSource):
     def forecast(self, exchanger_id: str) -> dict[str, Any]:
         with self._session_factory() as session:
             return get_forecast_payload(session, exchanger_id)
+
+    def decision(self, exchanger_id: str) -> dict[str, Any]:
+        with self._session_factory() as session:
+            return get_decision_payload(session, exchanger_id)
 
 
 def get_data_source() -> DataSource:

@@ -405,6 +405,8 @@ def run_analysis(
             driver_name: str | None = None
             med_options: dict[str, Any] = {}
             med_dj = 0.0
+            ranking_pairs: list[tuple[str, float]] = []
+            option_pcts: dict[str, Any] = {}
             data_ok = reference_ok and not bool(classified["row_critical"].all())
 
             steady_rows = classified[classified["steady"].astype(bool)]
@@ -483,8 +485,11 @@ def run_analysis(
 
                         draws_dict: dict[str, np.ndarray] = mc_out["draws"]  # type: ignore[assignment]
                         dj_draws: np.ndarray = mc_out["delta_j_draws"]  # type: ignore[assignment]
-                        ranking = spearman_ranking(draws_dict, dj_draws)
-                        driver_name = top_driver(ranking)
+                        ranking_pairs = spearman_ranking(draws_dict, dj_draws)
+                        driver_name = top_driver(ranking_pairs)
+                        raw_pcts = mc_out.get("option_percentiles")
+                        if isinstance(raw_pcts, dict):
+                            option_pcts = raw_pcts
                         med_draw = {k: float(np.median(v)) for k, v in draws_dict.items()}
                         med_options = evaluate_options(_make_inp(med_draw))
                         med_dj = delta_j(med_options)
@@ -527,6 +532,50 @@ def run_analysis(
                 a_fit=fit.a if fit is not None else None,
                 created_at=datetime.now(UTC),
             )
+            options_summary: dict[str, dict[str, Any]] = {}
+            for opt_key in ("continue", "clean_now", "clean_later"):
+                opt_obj = med_options.get(opt_key)
+                pcts = option_pcts.get(opt_key) if isinstance(option_pcts, dict) else None
+                exp_val = (
+                    float(opt_obj.expected_cost)
+                    if opt_obj is not None and math.isfinite(float(opt_obj.expected_cost))
+                    else None
+                )
+                options_summary[opt_key] = {
+                    "name": opt_obj.name if opt_obj is not None else opt_key,
+                    "expected_cost": exp_val,
+                    "p10": float(pcts["p10"]) if isinstance(pcts, dict) else None,
+                    "p90": float(pcts["p90"]) if isinstance(pcts, dict) else None,
+                    "explanation": (
+                        "unavailable" if exp_val is None else "evaluated over forecast horizon"
+                    ),
+                }
+
+            decision_details = {
+                "reasons": list(rec.reasons),
+                "options": options_summary,
+                "spearman_ranking": [[k, float(v)] for k, v in ranking_pairs],
+                "assumption_ids": [
+                    "ECON-01",
+                    "ECON-02",
+                    "ECON-03",
+                    "ECON-04",
+                    "ECON-05",
+                    "ECON-06",
+                    "ECON-07",
+                    "ECON-08",
+                ],
+                "economic_inputs": {
+                    "fuel_price_per_gj": _DEFAULT_FUEL_PRICE_PER_GJ,
+                    "c_clean": _DEFAULT_C_CLEAN,
+                    "downtime_h": _DEFAULT_DOWNTIME_H,
+                    "margin_per_h": _DEFAULT_MARGIN_PER_H,
+                    "furnace_efficiency": _DEFAULT_FURNACE_EFF,
+                    "eta_clean_mean": _DEFAULT_ETA_CLEAN_MEAN,
+                    "horizon_days": horizon_days,
+                },
+            }
+
             DecisionRepo(session).insert(
                 run_id=run_id,
                 p_clean_better=p_clean_better,
@@ -537,6 +586,7 @@ def run_analysis(
                 recommendation_state=rec.state,
                 recommendation_text=rec.text,
                 top_driver=driver_name,
+                details_json=json.dumps(decision_details),
             )
             run_repo.mark_status(run_id, "complete")
 
@@ -687,6 +737,118 @@ def get_forecast_payload(session: Session, exchanger_id: str) -> dict[str, objec
             "assumption_ids": ["HT-01", "REF-01"],
             "data_window": data_window,
         },
+    }
+
+
+def get_decision_payload(session: Session, exchanger_id: str) -> dict[str, object]:
+    """Return full economic decision, options, sensitivity, and assumptions payload."""
+    run = RunRepo(session).latest_complete_run(exchanger_id)
+    if run is None:
+        return {"status": "no_complete_run"}
+    dec = DecisionRepo(session).latest_for_run(run.run_id)
+    fc = ForecastRepo(session).latest_for_run(run.run_id)
+    data_window = f"{run.data_window_start.isoformat()}..{run.data_window_end.isoformat()}"
+    details: dict[str, Any] = (
+        json.loads(dec.details_json)
+        if dec is not None and dec.details_json
+        else {}
+    )
+    assump_ids = list(
+        details.get(
+            "assumption_ids",
+            [
+                "ECON-01",
+                "ECON-02",
+                "ECON-03",
+                "ECON-04",
+                "ECON-05",
+                "ECON-06",
+                "ECON-07",
+                "ECON-08",
+            ],
+        )
+    )
+    raw_inputs = dict(details.get("economic_inputs", {}))
+    econ_inputs = {
+        "fuel_price_per_gj": {
+            "value": raw_inputs.get("fuel_price_per_gj", _DEFAULT_FUEL_PRICE_PER_GJ),
+            "unit": "currency/GJ",
+            "classification": "measured",
+            "assumption_ids": ["ECON-03"],
+            "data_window": data_window,
+        },
+        "c_clean": {
+            "value": raw_inputs.get("c_clean", _DEFAULT_C_CLEAN),
+            "unit": "currency",
+            "classification": "estimated",
+            "assumption_ids": ["ECON-04"],
+            "data_window": data_window,
+        },
+        "downtime_h": {
+            "value": raw_inputs.get("downtime_h", _DEFAULT_DOWNTIME_H),
+            "unit": "h",
+            "classification": "estimated",
+            "assumption_ids": ["ECON-05"],
+            "data_window": data_window,
+        },
+    }
+    return {
+        "status": "complete",
+        "run_id": run.run_id,
+        "data_window": data_window,
+        "interval_label": "P10-P90",
+        "recommendation_state": (
+            dec.recommendation_state if dec is not None else "suppressed"
+        ),
+        "recommendation_text": dec.recommendation_text if dec is not None else "",
+        "reasons": list(details.get("reasons", fc.reasons if fc is not None else [])),
+        "p_clean_better": {
+            "value": dec.p_clean_better if dec is not None else None,
+            "unit": "-",
+            "classification": "estimated",
+            "assumption_ids": ["ECON-03", "ECON-07"],
+            "data_window": data_window,
+        },
+        "delta_j_p10": {
+            "value": dec.delta_j_p10 if dec is not None else None,
+            "unit": "currency",
+            "classification": "estimated",
+            "assumption_ids": assump_ids,
+            "data_window": data_window,
+        },
+        "delta_j_p50": {
+            "value": dec.delta_j_p50 if dec is not None else None,
+            "unit": "currency",
+            "classification": "estimated",
+            "assumption_ids": assump_ids,
+            "data_window": data_window,
+        },
+        "delta_j_p90": {
+            "value": dec.delta_j_p90 if dec is not None else None,
+            "unit": "currency",
+            "classification": "estimated",
+            "assumption_ids": assump_ids,
+            "data_window": data_window,
+        },
+        "b_star": {
+            "value": dec.b_star if dec is not None else None,
+            "unit": "1/h",
+            "classification": "calculated",
+            "assumption_ids": ["ECON-01", "ECON-02"],
+            "data_window": data_window,
+        },
+        "b_fitted": {
+            "value": fc.b_fit if fc is not None else None,
+            "unit": "1/h",
+            "classification": "estimated",
+            "assumption_ids": ["HT-01", "REF-01"],
+            "data_window": data_window,
+        },
+        "options": dict(details.get("options", {})),
+        "spearman_ranking": list(details.get("spearman_ranking", [])),
+        "top_driver": dec.top_driver if dec is not None else None,
+        "assumption_ids": assump_ids,
+        "economic_inputs": econ_inputs,
     }
 
 

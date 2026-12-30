@@ -18,6 +18,8 @@ from refineguard.api.schemas import (
     DashboardKappa,
     DashboardPayload,
     DashboardRfSeriesSummary,
+    DecisionOptionSchema,
+    DecisionResponse,
     ForecastResponse,
     ReferenceWindowItem,
     ReferenceWindowsResponse,
@@ -29,6 +31,7 @@ from refineguard.api.schemas import (
 from refineguard.db.repositories import ExchangerRepo
 from refineguard.services.analysis_service import (
     get_dashboard_payload,
+    get_decision_payload,
     get_forecast_payload,
     get_reference_windows_payload,
     get_steady_results_page,
@@ -387,4 +390,76 @@ def get_forecast(
         reasons=[str(r) for r in raw.get("reasons", [])],
         a_fit=_require_meta(raw["a_fit"], field_name="forecast.a_fit", data_window=data_window),
         b_fit=_require_meta(raw["b_fit"], field_name="forecast.b_fit", data_window=data_window),
+    )
+
+
+@router.get("/{exchanger_id}/decision", response_model=DecisionResponse)
+def get_decision(
+    exchanger_id: str,
+    session: Annotated[Session, Depends(get_session)],
+) -> DecisionResponse:
+    """Return economic cleaning decision, options, sensitivity, and assumptions."""
+    if ExchangerRepo(session).get(exchanger_id) is None:
+        raise NotFoundError(f"Exchanger {exchanger_id!r} not found.")
+    raw: dict[str, Any] = get_decision_payload(session, exchanger_id)
+    if raw.get("status") == "no_complete_run":
+        raise NoCompleteRunError(f"No complete analysis run found for {exchanger_id!r}.")
+    data_window = str(raw["data_window"])
+
+    raw_opts = raw.get("options", {})
+    options: dict[str, DecisionOptionSchema] = {}
+    if isinstance(raw_opts, dict):
+        for k, opt in raw_opts.items():
+            options[str(k)] = DecisionOptionSchema(
+                name=str(opt.get("name", k)),
+                expected_cost=_clean_float(opt.get("expected_cost")),
+                p10=_clean_float(opt.get("p10")),
+                p90=_clean_float(opt.get("p90")),
+                explanation=str(opt.get("explanation", "")),
+            )
+
+    raw_econ = raw.get("economic_inputs", {})
+    econ_inputs: dict[str, ValueWithMeta] = {}
+    if isinstance(raw_econ, dict):
+        for k, entry in raw_econ.items():
+            econ_inputs[str(k)] = _require_meta(
+                entry, field_name=f"decision.economic_inputs.{k}", data_window=data_window
+            )
+
+    raw_ranking = raw.get("spearman_ranking", [])
+    ranking = [(str(pair[0]), float(pair[1])) for pair in raw_ranking]
+
+    return DecisionResponse(
+        status="complete",
+        run_id=int(raw["run_id"]),
+        data_window=data_window,
+        interval_label=str(raw.get("interval_label", "P10-P90")),
+        recommendation_state=str(raw["recommendation_state"]),
+        recommendation_text=str(raw["recommendation_text"]),
+        reasons=[str(r) for r in raw.get("reasons", [])],
+        p_clean_better=_require_meta(
+            raw["p_clean_better"],
+            field_name="decision.p_clean_better",
+            data_window=data_window,
+        ),
+        delta_j_p10=_require_meta(
+            raw["delta_j_p10"], field_name="decision.delta_j_p10", data_window=data_window
+        ),
+        delta_j_p50=_require_meta(
+            raw["delta_j_p50"], field_name="decision.delta_j_p50", data_window=data_window
+        ),
+        delta_j_p90=_require_meta(
+            raw["delta_j_p90"], field_name="decision.delta_j_p90", data_window=data_window
+        ),
+        b_star=_require_meta(
+            raw["b_star"], field_name="decision.b_star", data_window=data_window
+        ),
+        b_fitted=_require_meta(
+            raw["b_fitted"], field_name="decision.b_fitted", data_window=data_window
+        ),
+        options=options,
+        spearman_ranking=ranking,
+        top_driver=str(raw["top_driver"]) if raw.get("top_driver") is not None else None,
+        assumption_ids=[str(a) for a in raw.get("assumption_ids", [])],
+        economic_inputs=econ_inputs,
     )

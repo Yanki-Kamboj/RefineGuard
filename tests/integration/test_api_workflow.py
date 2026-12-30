@@ -296,3 +296,16 @@ def test_reference_windows_and_forecast_endpoints(
     fc_json = fc_resp.json()
     assert fc_json["state"] in {"supported", "benchmark_only", "suppressed"}
     assert fc_json["b_fit"]["classification"] == "estimated"
+
+    dec_resp = client.get("/api/v1/exchangers/E-101A/decision")
+    assert dec_resp.status_code == 200
+    assert "NaN" not in dec_resp.text
+    dec_json = dec_resp.json()
+    assert dec_json["recommendation_state"] in {
+        "suppressed",
+        "candidate_for_review",
+        "cleaning_not_supported",
+        "inconclusive",
+    }
+    assert dec_json["b_star"]["unit"] == "1/h"
+    assert dec_json["b_fitted"]["classification"] == "estimated"

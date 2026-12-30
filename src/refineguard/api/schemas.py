@@ -231,3 +231,36 @@ class ForecastResponse(BaseModel):
     reasons: list[str]
     a_fit: ValueWithMeta
     b_fit: ValueWithMeta
+
+
+class DecisionOptionSchema(BaseModel):
+    """Serialized option summary inside DecisionResponse."""
+
+    name: str
+    expected_cost: float | None
+    p10: float | None = None
+    p90: float | None = None
+    explanation: str = ""
+
+
+class DecisionResponse(BaseModel):
+    """Economic cleaning decision support payload."""
+
+    status: str
+    run_id: int
+    data_window: str
+    interval_label: str
+    recommendation_state: str
+    recommendation_text: str
+    reasons: list[str]
+    p_clean_better: ValueWithMeta
+    delta_j_p10: ValueWithMeta
+    delta_j_p50: ValueWithMeta
+    delta_j_p90: ValueWithMeta
+    b_star: ValueWithMeta
+    b_fitted: ValueWithMeta
+    options: dict[str, DecisionOptionSchema]
+    spearman_ranking: list[tuple[str, float]]
+    top_driver: str | None = None
+    assumption_ids: list[str]
+    economic_inputs: dict[str, ValueWithMeta]

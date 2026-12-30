@@ -3,6 +3,7 @@
 from refineguard.services.analysis_service import (
     compute_input_hash,
     get_dashboard_payload,
+    get_decision_payload,
     get_forecast_payload,
     get_reference_windows_payload,
     get_steady_results_page,
@@ -13,6 +14,7 @@ from refineguard.services.analysis_service import (
 __all__ = (
     "compute_input_hash",
     "get_dashboard_payload",
+    "get_decision_payload",
     "get_forecast_payload",
     "get_reference_windows_payload",
     "get_steady_results_page",

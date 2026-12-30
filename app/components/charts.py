@@ -141,3 +141,31 @@ def balance_histogram(steady_df: pd.DataFrame, tolerance_pct: float = 5.0) -> go
         margin={"l": 60, "r": 20, "t": 40, "b": 50},
     )
     return fig
+
+
+def sensitivity_bar(ranking: list[dict[str, object]]) -> go.Figure:
+    """Build a horizontal bar chart of Spearman rank correlations."""
+    if not ranking:
+        raise ValueError("Cannot build sensitivity chart: ranking is empty.")
+
+    labels = [str(row["label"]) for row in reversed(ranking)]
+    values = [
+        float(row["rho"]["value"])  # type: ignore[index]
+        for row in reversed(ranking)
+    ]
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            x=values,
+            y=labels,
+            orientation="h",
+            marker_color=["#1f77b4" if v >= 0.0 else "#ff7f0e" for v in values],
+        )
+    )
+    fig.add_vline(x=0.0, line_color="gray", line_dash="dash")
+    fig.update_layout(
+        xaxis_title="Spearman rank correlation rho [-] (calculated)",
+        yaxis_title="Uncertain input",
+        margin={"l": 140, "r": 20, "t": 30, "b": 50},
+    )
+    return fig

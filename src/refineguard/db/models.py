@@ -123,6 +123,7 @@ class DecisionResult(Base):
     recommendation_state: Mapped[str] = mapped_column(String)
     recommendation_text: Mapped[str] = mapped_column(String)
     top_driver: Mapped[str | None] = mapped_column(String)
+    details_json: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
 __all__ = (

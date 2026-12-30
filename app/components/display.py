@@ -79,7 +79,8 @@ def format_interval(vm: Mapping[str, Any], decimals: int = 3) -> str:
 
 def load_register(path: Path | None = None) -> dict[str, dict[str, object]]:
     """Load the assumptions register via the Phase 2 loader."""
-    return load_assumptions(path or _DEFAULT_ASSUMPTIONS_PATH)
+    res: dict[str, dict[str, object]] = load_assumptions(path or _DEFAULT_ASSUMPTIONS_PATH)
+    return res
 
 
 def assumption_text(

@@ -25,3 +25,5 @@ Start the Streamlit dashboard (uses `REFINEGUARD_API_URL` if set, otherwise dire
 ```bash
 streamlit run app/Home.py
 ```
+
+Manual end-to-end check (API + upload `normal_operation` + analysis + Streamlit Overview): verified with `uvicorn "refineguard.api.main:create_app" --factory` and `streamlit run app/Home.py`, confirming all KPIs show value, unit, classification (`[calculated]` / `[diagnosed]`), and the mode badge is visible.

@@ -50,12 +50,17 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N"]
 
+[tool.ruff.lint.per-file-ignores]
+# Streamlit multipage convention requires numeric prefixes and capitalized Home.py
+"app/pages/*.py" = ["N999"]
+"app/Home.py" = ["N999"]
+
 [tool.mypy]
 strict = true
 python_version = "3.11"
 
 [[tool.mypy.overrides]]
-module = ["pandas.*", "scipy.*", "pyarrow.*", "streamlit.*"]
+module = ["pandas.*", "scipy.*", "pyarrow.*", "streamlit.*", "plotly.*"]
 ignore_missing_imports = true
 
 # Streamlit UI pages and banner rendering modules call st.* and are excluded from mypy strict;

@@ -175,3 +175,45 @@ ECON-02:
   status: assumed
   source: "Furnace response simplification"
   description: "Linear furnace fuel response to a small feed inlet temperature change (constant furnace thermal efficiency)."
+
+ECON-03:
+  value: 0.25
+  unit: "-"
+  status: assumed
+  source: "Expert / market volatility placeholder for refinery fuel price"
+  description: "Fuel price per GJ uncertainty modeled as lognormal with sigma_ln = 0.25."
+
+ECON-04:
+  value: 0.20
+  unit: "-"
+  status: assumed
+  source: "Turnaround / mechanical cleaning cost contingency placeholder"
+  description: "Direct cleaning cost uncertainty modeled as normal_rel with relative sigma = 0.20."
+
+ECON-05:
+  value: 0.20
+  unit: "-"
+  status: assumed
+  source: "Cleaning duration contingency placeholder"
+  description: "Cleaning downtime hours uncertainty modeled as normal_rel with relative sigma = 0.20 (strictly positive)."
+
+ECON-06:
+  value: 0.15
+  unit: "-"
+  status: assumed
+  source: "Refinery unit margin variability placeholder"
+  description: "Throughput margin per hour uncertainty modeled as normal_rel with relative sigma = 0.15."
+
+ECON-07:
+  value: null
+  unit: "-"
+  status: assumed
+  source: "Beta parameterization from user-supplied mean and sd"
+  description: "Post-cleaning effectiveness eta_clean uncertainty modeled as Beta(mean, sd)."
+
+ECON-08:
+  value: 0.02
+  unit: "-"
+  status: assumed
+  source: "Fired heater efficiency instrument uncertainty placeholder"
+  description: "Furnace thermal efficiency uncertainty modeled as normal_abs with sigma = 0.02 in (0, 1]."

@@ -28,6 +28,12 @@ This table is maintained by hand from `configs/assumptions.yaml` (the machine-re
 | REF-01 | Calibration factor kappa = median(u_act / u_clean_phys) across independent non-trending post-cleaning windows; bootstrap 5th-95th half-width uncertainty. | — | - | assumed | Clean-reference calibration over post-cleaning steady windows. |
 | ECON-01 | Constant crude mass flow rate and specific heat capacity when comparing clean vs actual outlet temperature. | — | - | assumed | Economic penalty calculation assumption. |
 | ECON-02 | Linear furnace response to a small feed inlet temperature change (constant furnace thermal efficiency). | — | - | assumed | Furnace response simplification. |
+| ECON-03 | Fuel price per GJ uncertainty modeled as lognormal with sigma_ln = 0.25. | 0.25 | - | assumed | Expert / market volatility placeholder for refinery fuel price. |
+| ECON-04 | Direct cleaning cost uncertainty modeled as normal_rel with relative sigma = 0.20. | 0.20 | - | assumed | Turnaround / mechanical cleaning cost contingency placeholder. |
+| ECON-05 | Cleaning downtime hours uncertainty modeled as normal_rel with relative sigma = 0.20 (strictly positive). | 0.20 | - | assumed | Cleaning duration contingency placeholder. |
+| ECON-06 | Throughput margin per hour uncertainty modeled as normal_rel with relative sigma = 0.15. | 0.15 | - | assumed | Refinery unit margin variability placeholder. |
+| ECON-07 | Post-cleaning effectiveness eta_clean uncertainty modeled as Beta(mean, sd). | — | - | assumed | Beta parameterization from user-supplied mean and sd. |
+| ECON-08 | Furnace thermal efficiency uncertainty modeled as normal_abs with sigma = 0.02 in (0, 1]. | 0.02 | - | assumed | Fired heater efficiency instrument uncertainty placeholder. |
 
 ## Pending verification
 

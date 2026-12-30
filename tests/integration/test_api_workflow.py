@@ -265,3 +265,34 @@ def test_nan_helper_and_display_contract_violation(
     bad_dash = client.get("/api/v1/exchangers/E-101A/dashboard")
     assert bad_dash.status_code == 500
     assert bad_dash.json()["error"]["code"] == "display_contract_violation"
+
+
+def test_reference_windows_and_forecast_endpoints(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = _make_client_with_tmp_storage(tmp_path, monkeypatch)
+
+    # 409 before analysis completes
+    assert client.get("/api/v1/exchangers/E-101A/reference-windows").status_code == 409
+    assert client.get("/api/v1/exchangers/E-101A/forecast").status_code == 409
+
+    csv_bytes = _normal_observed_csv_bytes(n_rows=120)
+    up = client.post(
+        "/api/v1/exchangers/E-101A/measurements",
+        files={"file": ("obs.csv", csv_bytes, "text/csv")},
+    ).json()
+    ana = client.post(
+        "/api/v1/exchangers/E-101A/analysis",
+        json={"sha256": up["sha256"], "horizon_days": 30, "mc_samples": 500, "seed": 0},
+    )
+    assert ana.status_code == 202
+
+    ref_resp = client.get("/api/v1/exchangers/E-101A/reference-windows")
+    assert ref_resp.status_code == 200
+    assert ref_resp.json()["min_windows"] == 5
+
+    fc_resp = client.get("/api/v1/exchangers/E-101A/forecast")
+    assert fc_resp.status_code == 200
+    fc_json = fc_resp.json()
+    assert fc_json["state"] in {"supported", "benchmark_only", "suppressed"}
+    assert fc_json["b_fit"]["classification"] == "estimated"

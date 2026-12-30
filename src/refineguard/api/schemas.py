@@ -183,6 +183,7 @@ class SteadyResultItem(BaseModel):
     steady: bool
     rf_cal_m2kw: float | None
     u_act_w_m2k: float | None
+    balance_error_pct: float | None = None
     diagnosis_class: str
     flags: str
 
@@ -194,3 +195,39 @@ class SteadyResultPage(BaseModel):
     total: int
     offset: int
     limit: int
+
+
+class ReferenceWindowItem(BaseModel):
+    """One candidate or qualified reference window row."""
+
+    start: str
+    end: str
+    n_steady: int
+    ratio: ValueWithMeta
+    mk_p_value: float
+    accepted: bool
+    reason: str
+
+
+class ReferenceWindowsResponse(BaseModel):
+    """Reference windows table response for an exchanger's latest complete run."""
+
+    status: str
+    run_id: int
+    mode: str
+    min_windows: int
+    data_window: str
+    items: list[ReferenceWindowItem]
+
+
+class ForecastResponse(BaseModel):
+    """Forecast gate status and parameters for an exchanger's latest complete run."""
+
+    status: str
+    run_id: int
+    data_window: str
+    state: str
+    physics_model: str
+    reasons: list[str]
+    a_fit: ValueWithMeta
+    b_fit: ValueWithMeta

@@ -98,3 +98,46 @@ def rf_trend_figure(steady_df: pd.DataFrame, mode: str) -> go.Figure:
         margin={"l": 60, "r": 20, "t": 40, "b": 50},
     )
     return fig
+
+
+def balance_histogram(steady_df: pd.DataFrame, tolerance_pct: float = 5.0) -> go.Figure:
+    """Build a Plotly histogram of steady ``balance_error_pct`` with ±tolerance lines."""
+    if steady_df.empty or "balance_error_pct" not in steady_df.columns:
+        raise ValueError("Cannot build balance histogram: balance_error_pct missing or empty.")
+
+    plot_df = (
+        steady_df[steady_df["steady"].astype(bool)]
+        if "steady" in steady_df.columns
+        else steady_df
+    )
+    errors = plot_df["balance_error_pct"].dropna()
+    if errors.empty:
+        raise ValueError("Cannot build balance histogram: no finite steady balance errors.")
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Histogram(
+            x=errors,
+            name="Steady balance error (%)",
+            marker_color="#1f77b4",
+            opacity=0.8,
+        )
+    )
+    fig.add_vline(
+        x=-tolerance_pct,
+        line_dash="dash",
+        line_color="orange",
+        annotation_text=f"-{tolerance_pct:.0f}%",
+    )
+    fig.add_vline(
+        x=tolerance_pct,
+        line_dash="dash",
+        line_color="orange",
+        annotation_text=f"+{tolerance_pct:.0f}%",
+    )
+    fig.update_layout(
+        xaxis_title="Energy balance error [%] (calculated)",
+        yaxis_title="Steady row count",
+        margin={"l": 60, "r": 20, "t": 40, "b": 50},
+    )
+    return fig

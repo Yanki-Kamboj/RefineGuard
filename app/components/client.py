@@ -20,6 +20,8 @@ from refineguard.db.repositories import ExchangerRepo
 from refineguard.db.session import init_db, make_engine, make_session_factory
 from refineguard.services.analysis_service import (
     get_dashboard_payload,
+    get_forecast_payload,
+    get_reference_windows_payload,
     get_steady_results_page,
     run_analysis_for_exchanger,
 )
@@ -60,6 +62,14 @@ class DataSource(ABC):
         seed: int = 0,
     ) -> dict[str, Any]:
         """Trigger synchronous analysis over an uploaded measurement SHA-256."""
+
+    @abstractmethod
+    def reference_windows(self, exchanger_id: str) -> dict[str, Any]:
+        """Fetch reference-window qualification records for the latest complete run."""
+
+    @abstractmethod
+    def forecast(self, exchanger_id: str) -> dict[str, Any]:
+        """Fetch forecast gate state and fitted parameters for the latest complete run."""
 
 
 class ApiSource(DataSource):
@@ -122,6 +132,22 @@ class ApiSource(DataSource):
         }
         with httpx.Client(base_url=self._base_url, timeout=self._timeout) as client:
             resp = client.post(f"/api/v1/exchangers/{exchanger_id}/analysis", json=payload)
+            resp.raise_for_status()
+            return dict(resp.json())
+
+    def reference_windows(self, exchanger_id: str) -> dict[str, Any]:
+        with httpx.Client(base_url=self._base_url, timeout=self._timeout) as client:
+            resp = client.get(f"/api/v1/exchangers/{exchanger_id}/reference-windows")
+            if resp.status_code == 409:
+                return {"status": "no_complete_run", "items": []}
+            resp.raise_for_status()
+            return dict(resp.json())
+
+    def forecast(self, exchanger_id: str) -> dict[str, Any]:
+        with httpx.Client(base_url=self._base_url, timeout=self._timeout) as client:
+            resp = client.get(f"/api/v1/exchangers/{exchanger_id}/forecast")
+            if resp.status_code == 409:
+                return {"status": "no_complete_run"}
             resp.raise_for_status()
             return dict(resp.json())
 
@@ -340,6 +366,14 @@ class ServiceSource(DataSource):
                 seed=seed,
             )
         return {"run_id": run_id, "status": "complete"}
+
+    def reference_windows(self, exchanger_id: str) -> dict[str, Any]:
+        with self._session_factory() as session:
+            return get_reference_windows_payload(session, exchanger_id)
+
+    def forecast(self, exchanger_id: str) -> dict[str, Any]:
+        with self._session_factory() as session:
+            return get_forecast_payload(session, exchanger_id)
 
 
 def get_data_source() -> DataSource:

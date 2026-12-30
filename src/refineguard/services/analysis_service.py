@@ -601,17 +601,93 @@ def get_steady_results_page(
     for _, row in page.iterrows():
         rf_val = row["rf_cal_m2kw"]
         u_val = row["u_act_w_m2k"]
+        bal_val = row.get("balance_error_pct")
         items.append(
             {
                 "timestamp": pd.Timestamp(row["timestamp"]).isoformat(),
                 "steady": bool(row["steady"]),
                 "rf_cal_m2kw": float(rf_val) if pd.notna(rf_val) else None,
                 "u_act_w_m2k": float(u_val) if pd.notna(u_val) else None,
+                "balance_error_pct": float(bal_val) if pd.notna(bal_val) else None,
                 "diagnosis_class": str(row["diagnosis_class"]),
                 "flags": str(row["flags"]),
             }
         )
     return items, total
+
+
+def get_reference_windows_payload(session: Session, exchanger_id: str) -> dict[str, object]:
+    """Return reference-window qualification table for the latest complete run."""
+    run = RunRepo(session).latest_complete_run(exchanger_id)
+    if run is None:
+        return {"status": "no_complete_run"}
+    steady_df = ResultRepo(session).read_steady(run.run_id)
+    windows = ResultRepo(session).read_reference_windows(run.run_id)
+    data_window = f"{run.data_window_start.isoformat()}..{run.data_window_end.isoformat()}"
+    items: list[dict[str, object]] = []
+    for win in windows:
+        if not steady_df.empty:
+            ts = steady_df["timestamp"]
+            in_win = (ts >= pd.Timestamp(win.start)) & (ts <= pd.Timestamp(win.end))
+            n_steady = int((in_win & steady_df["steady"].astype(bool)).sum())
+        else:
+            n_steady = 0
+        items.append(
+            {
+                "start": win.start.isoformat(),
+                "end": win.end.isoformat(),
+                "n_steady": n_steady,
+                "ratio": {
+                    "value": win.ratio,
+                    "unit": "-",
+                    "classification": "estimated",
+                    "assumption_ids": ["REF-01"],
+                    "data_window": data_window,
+                },
+                "mk_p_value": win.mk_p_value,
+                "accepted": win.accepted,
+                "reason": win.reason,
+            }
+        )
+    return {
+        "status": "complete",
+        "run_id": run.run_id,
+        "mode": run.mode,
+        "min_windows": Thresholds().reference_min_windows,
+        "data_window": data_window,
+        "items": items,
+    }
+
+
+def get_forecast_payload(session: Session, exchanger_id: str) -> dict[str, object]:
+    """Return forecast gate status and fitted parameters for the latest complete run."""
+    run = RunRepo(session).latest_complete_run(exchanger_id)
+    if run is None:
+        return {"status": "no_complete_run"}
+    fc = ForecastRepo(session).latest_for_run(run.run_id)
+    data_window = f"{run.data_window_start.isoformat()}..{run.data_window_end.isoformat()}"
+    return {
+        "status": "complete",
+        "run_id": run.run_id,
+        "data_window": data_window,
+        "state": fc.state if fc is not None else "suppressed",
+        "physics_model": fc.physics_model if fc is not None else "none",
+        "reasons": list(fc.reasons) if fc is not None else [],
+        "a_fit": {
+            "value": fc.a_fit if fc is not None else None,
+            "unit": "m²·K/(W·h)",
+            "classification": "estimated",
+            "assumption_ids": ["HT-01", "REF-01"],
+            "data_window": data_window,
+        },
+        "b_fit": {
+            "value": fc.b_fit if fc is not None else None,
+            "unit": "1/h",
+            "classification": "estimated",
+            "assumption_ids": ["HT-01", "REF-01"],
+            "data_window": data_window,
+        },
+    }
 
 
 def get_dashboard_payload(session: Session, exchanger_id: str) -> dict[str, object]:

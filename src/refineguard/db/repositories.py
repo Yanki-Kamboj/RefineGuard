@@ -320,6 +320,7 @@ class ResultRepo:
                         rf_cal_m2kw=_opt_float(df, i, "rf_cal_m2kw"),
                         rf_p5=_opt_float(df, i, "rf_p5"),
                         rf_p95=_opt_float(df, i, "rf_p95"),
+                        balance_error_pct=_opt_float(df, i, "balance_error_pct"),
                         diagnosis_class=str(df["diagnosis_class"].iloc[i]),
                     )
                 )
@@ -347,6 +348,7 @@ class ResultRepo:
                 "rf_cal_m2kw": [r.rf_cal_m2kw for r in rows],
                 "rf_p5": [r.rf_p5 for r in rows],
                 "rf_p95": [r.rf_p95 for r in rows],
+                "balance_error_pct": [r.balance_error_pct for r in rows],
                 "diagnosis_class": [r.diagnosis_class for r in rows],
             }
         )

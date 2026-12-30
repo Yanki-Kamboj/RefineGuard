@@ -74,6 +74,7 @@ class SteadyResult(Base):
     rf_cal_m2kw: Mapped[float | None] = mapped_column(Float)
     rf_p5: Mapped[float | None] = mapped_column(Float)
     rf_p95: Mapped[float | None] = mapped_column(Float)
+    balance_error_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
     diagnosis_class: Mapped[str] = mapped_column(String)
 
 

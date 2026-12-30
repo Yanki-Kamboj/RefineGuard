@@ -26,4 +26,4 @@ Start the Streamlit dashboard (uses `REFINEGUARD_API_URL` if set, otherwise dire
 streamlit run app/Home.py
 ```
 
-Manual end-to-end check (API + upload `normal_operation` + analysis + Streamlit Overview): verified with `uvicorn "refineguard.api.main:create_app" --factory` and `streamlit run app/Home.py`, confirming all KPIs show value, unit, classification (`[calculated]` / `[diagnosed]`), and the mode badge is visible.
+Manual end-to-end check (API + upload `normal_operation` + analysis + Streamlit Overview): verified with `uvicorn "refineguard.api.main:create_app" --factory` and `streamlit run app/Home.py`, confirming all KPIs show value, unit, classification (`[calculated]` / `[diagnosed]`), and the mode badge is visible. Page 2 (`app/pages/2_Performance_and_Fouling.py`) verified against a completed `normal_operation` run (energy-balance histogram, reference-window table, gated forecast panel, and P5-P95 uncertainty note).

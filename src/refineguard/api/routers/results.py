@@ -18,6 +18,9 @@ from refineguard.api.schemas import (
     DashboardKappa,
     DashboardPayload,
     DashboardRfSeriesSummary,
+    ForecastResponse,
+    ReferenceWindowItem,
+    ReferenceWindowsResponse,
     SeriesWithMeta,
     SteadyResultItem,
     SteadyResultPage,
@@ -26,6 +29,8 @@ from refineguard.api.schemas import (
 from refineguard.db.repositories import ExchangerRepo
 from refineguard.services.analysis_service import (
     get_dashboard_payload,
+    get_forecast_payload,
+    get_reference_windows_payload,
     get_steady_results_page,
 )
 
@@ -316,9 +321,70 @@ def get_steady_results(
             steady=bool(row["steady"]),
             rf_cal_m2kw=_clean_float(row["rf_cal_m2kw"]),
             u_act_w_m2k=_clean_float(row["u_act_w_m2k"]),
+            balance_error_pct=_clean_float(row.get("balance_error_pct")),
             diagnosis_class=str(row["diagnosis_class"]),
             flags=str(row["flags"]),
         )
         for row in items_raw
     ]
     return SteadyResultPage(items=items, total=total, offset=offset, limit=limit)
+
+
+@router.get("/{exchanger_id}/reference-windows", response_model=ReferenceWindowsResponse)
+def get_reference_windows(
+    exchanger_id: str,
+    session: Annotated[Session, Depends(get_session)],
+) -> ReferenceWindowsResponse:
+    """Return candidate and accepted post-cleaning reference windows."""
+    if ExchangerRepo(session).get(exchanger_id) is None:
+        raise NotFoundError(f"Exchanger {exchanger_id!r} not found.")
+    raw: dict[str, Any] = get_reference_windows_payload(session, exchanger_id)
+    if raw.get("status") == "no_complete_run":
+        raise NoCompleteRunError(f"No complete analysis run found for {exchanger_id!r}.")
+    data_window = str(raw["data_window"])
+    items = [
+        ReferenceWindowItem(
+            start=str(w["start"]),
+            end=str(w["end"]),
+            n_steady=int(w["n_steady"]),
+            ratio=_require_meta(
+                w["ratio"], field_name="reference_window.ratio", data_window=data_window
+            ),
+            mk_p_value=float(w["mk_p_value"]),
+            accepted=bool(w["accepted"]),
+            reason=str(w["reason"]),
+        )
+        for w in raw.get("items", [])
+    ]
+    return ReferenceWindowsResponse(
+        status="complete",
+        run_id=int(raw["run_id"]),
+        mode=str(raw["mode"]),
+        min_windows=int(raw["min_windows"]),
+        data_window=data_window,
+        items=items,
+    )
+
+
+@router.get("/{exchanger_id}/forecast", response_model=ForecastResponse)
+def get_forecast(
+    exchanger_id: str,
+    session: Annotated[Session, Depends(get_session)],
+) -> ForecastResponse:
+    """Return forecast gate status, reasons, and fitted Kern-Seaton parameters."""
+    if ExchangerRepo(session).get(exchanger_id) is None:
+        raise NotFoundError(f"Exchanger {exchanger_id!r} not found.")
+    raw: dict[str, Any] = get_forecast_payload(session, exchanger_id)
+    if raw.get("status") == "no_complete_run":
+        raise NoCompleteRunError(f"No complete analysis run found for {exchanger_id!r}.")
+    data_window = str(raw["data_window"])
+    return ForecastResponse(
+        status="complete",
+        run_id=int(raw["run_id"]),
+        data_window=data_window,
+        state=str(raw["state"]),
+        physics_model=str(raw["physics_model"]),
+        reasons=[str(r) for r in raw.get("reasons", [])],
+        a_fit=_require_meta(raw["a_fit"], field_name="forecast.a_fit", data_window=data_window),
+        b_fit=_require_meta(raw["b_fit"], field_name="forecast.b_fit", data_window=data_window),
+    )

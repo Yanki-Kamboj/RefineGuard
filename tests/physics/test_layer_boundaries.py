@@ -94,3 +94,21 @@ def test_only_services_may_import_db_and_analysis_together() -> None:
         "Only src/refineguard/services/ may import both refineguard.db and analysis modules: "
         + "; ".join(violations)
     )
+
+
+def test_api_does_not_import_analysis_modules_directly() -> None:
+    api_dir = SRC_ROOT / "api"
+    assert api_dir.is_dir(), f"expected package directory {api_dir} to exist"
+    forbidden = (
+        "refineguard.engineering",
+        "refineguard.analysis",
+        "refineguard.synthetic",
+    )
+    violations: list[str] = []
+    for py_file in sorted(api_dir.rglob("*.py")):
+        violations.extend(_imports_matching(py_file, forbidden))
+
+    assert not violations, (
+        "API layer must go through services/ rather than importing engineering/analysis/synthetic: "
+        + "; ".join(violations)
+    )

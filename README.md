@@ -9,3 +9,11 @@ Under development. Not validated on plant data.
 ## Disclaimer
 
 See [docs/disclaimer.md](docs/disclaimer.md).
+
+## Running the API
+
+Start the FastAPI development server with:
+
+```bash
+uvicorn "refineguard.api.main:create_app" --factory
+```

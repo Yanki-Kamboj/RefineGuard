@@ -150,6 +150,22 @@ class ExchangerRepo:
             geometry_json=orm.geometry_json,
         )
 
+    def list_all(self) -> list[ExchangerRecord]:
+        rows = list(
+            self._session.execute(select(Exchanger).order_by(Exchanger.exchanger_id)).scalars()
+        )
+        return [
+            ExchangerRecord(
+                exchanger_id=orm.exchanger_id,
+                tag=orm.tag,
+                service=orm.service,
+                source=orm.source,
+                created_at=_to_aware_utc(orm.created_at),
+                geometry_json=orm.geometry_json,
+            )
+            for orm in rows
+        ]
+
 
 def _run_record(orm: AnalysisRun) -> RunRecord:
     return RunRecord(

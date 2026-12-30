@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -57,3 +58,139 @@ class ExchangerListResponse(BaseModel):
     """List wrapper for exchanger summaries."""
 
     items: list[ExchangerSummary]
+
+
+class UploadResponse(BaseModel):
+    """Response metadata returned after validating and saving an uploaded CSV."""
+
+    exchanger_id: str
+    sha256: str
+    rows: int
+    median_step_s: float | None
+    columns: list[str]
+    saved_as: str
+
+
+class AnalysisRequest(BaseModel):
+    """Request payload to trigger a synchronous analysis run."""
+
+    sha256: str = Field(..., pattern=r"^[0-9a-fA-F]{64}$")
+    cleaning_times: list[datetime] = Field(default_factory=list)
+    horizon_days: int = Field(default=90, ge=1, le=365)
+    mc_samples: int = Field(default=2000, ge=500, le=5000)
+    seed: int = 0
+
+
+class AnalysisRunResponse(BaseModel):
+    """Response returned when an analysis run completes or is accepted."""
+
+    run_id: int
+    status: str
+
+
+class SeriesWithMeta(BaseModel):
+    """Display-contract wrapper for numeric time-series arrays."""
+
+    values: list[float | None]
+    unit: str
+    classification: Classification
+    assumption_ids: list[str] = Field(default_factory=list)
+    data_window: str | None = None
+    mode: str | None = None
+
+
+class DashboardRfSeriesSummary(BaseModel):
+    """R_f series arrays and latest steady/band metrics with display metadata."""
+
+    timestamps: list[str]
+    rf_cal_m2kw: SeriesWithMeta
+    u_act_w_m2k: SeriesWithMeta
+    u_clean_cal_w_m2k: SeriesWithMeta
+    rf_p5: SeriesWithMeta
+    rf_p95: SeriesWithMeta
+    steady: list[bool]
+    diagnosis_class: list[str]
+    latest_rf: ValueWithMeta
+    latest_u_act: ValueWithMeta
+    latest_u_clean_cal: ValueWithMeta
+
+
+class DashboardForecast(BaseModel):
+    """Forecast status and parameters with ValueWithMeta wrappers."""
+
+    state: str
+    physics_model: str
+    reasons: list[str]
+    b_fit: ValueWithMeta
+    a_fit: ValueWithMeta
+
+
+class DashboardDecision(BaseModel):
+    """Economic decision summary with ValueWithMeta wrappers."""
+
+    p_clean_better: ValueWithMeta
+    delta_j_p10: ValueWithMeta
+    delta_j_p50: ValueWithMeta
+    delta_j_p90: ValueWithMeta
+    b_star: ValueWithMeta
+    interval_label: str
+    recommendation_state: str
+    recommendation_text: str
+    top_driver: str | None
+
+
+class DashboardDataWindow(BaseModel):
+    """Run data window timestamps and row counts."""
+
+    start: str
+    end: str
+    n_rows: ValueWithMeta
+    n_steady_rows: ValueWithMeta
+
+
+class DashboardFlagsSummary(BaseModel):
+    """Critical row count and per-class diagnosis counts."""
+
+    n_critical_rows: ValueWithMeta
+    diagnosis_counts: dict[str, ValueWithMeta]
+
+
+class DashboardKappa(BaseModel):
+    """Calibration factor wrapper including window count."""
+
+    kappa: ValueWithMeta
+    n_windows: ValueWithMeta
+
+
+class DashboardPayload(BaseModel):
+    """Complete dashboard payload conforming to the numeric display contract."""
+
+    status: str
+    run_id: int
+    mode: str
+    kappa: DashboardKappa
+    rf_series: DashboardRfSeriesSummary
+    forecast: DashboardForecast
+    decision: DashboardDecision
+    data_window: DashboardDataWindow
+    flags_summary: DashboardFlagsSummary
+
+
+class SteadyResultItem(BaseModel):
+    """One paginated steady-result row (JSON-safe, NaNs converted to null)."""
+
+    timestamp: str
+    steady: bool
+    rf_cal_m2kw: float | None
+    u_act_w_m2k: float | None
+    diagnosis_class: str
+    flags: str
+
+
+class SteadyResultPage(BaseModel):
+    """Paginated response of steady results."""
+
+    items: list[SteadyResultItem]
+    total: int
+    offset: int
+    limit: int

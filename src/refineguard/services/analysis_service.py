@@ -252,6 +252,7 @@ def run_analysis(
     viscosity_points: ViscosityPoints = ((100.0, 0.008, 840.0), (200.0, 0.002, 790.0)),
     cleaning_times: Sequence[pd.Timestamp] = (),
     horizon_days: int = 90,
+    seed: int = 0,
 ) -> int:
     """Run validation, physics, reference calibration, diagnosis, forecast, and economics.
 
@@ -361,6 +362,7 @@ def run_analysis(
                 results=results,
                 cp_coeffs=cp_coeffs,
                 viscosity_points=viscosity_points,
+                seed=seed + 42,
             )
             classified = classify_series(
                 cal_df,
@@ -472,7 +474,8 @@ def run_analysis(
                         furnace_efficiency=_DEFAULT_FURNACE_EFF,
                     )
                     try:
-                        mc_out = mc_decision(_make_inp, dists, n=200, seed=0)
+                        mc_draws_n = min(200, int(thresholds.mc_samples))
+                        mc_out = mc_decision(_make_inp, dists, n=mc_draws_n, seed=seed)
                         p_clean_better = float(mc_out["p_clean_better"])  # type: ignore[arg-type]
                         dj_p10 = float(mc_out["delta_j_p10"])  # type: ignore[arg-type]
                         dj_p50 = float(mc_out["delta_j_p50"])  # type: ignore[arg-type]
@@ -549,6 +552,66 @@ def run_analysis(
         )
         run_repo.mark_status(run_id, "failed")
         raise
+
+
+def run_analysis_for_exchanger(
+    session: Session,
+    exchanger_id: str,
+    observed_df: pd.DataFrame,
+    *,
+    cleaning_times: Sequence[pd.Timestamp] = (),
+    horizon_days: int = 90,
+    mc_samples: int = 2000,
+    seed: int = 0,
+) -> int:
+    """Resolve exchanger geometry from DB and execute ``run_analysis``."""
+    rec = ExchangerRepo(session).get(exchanger_id)
+    if rec is None:
+        raise ValueError(f"Exchanger {exchanger_id!r} not found.")
+    geom_dict = json.loads(rec.geometry_json)
+    geom = ExchangerGeometry(**geom_dict)
+    thresholds = Thresholds(mc_samples=mc_samples)
+    return run_analysis(
+        session=session,
+        exchanger_id=exchanger_id,
+        observed_df=observed_df,
+        geom=geom,
+        thresholds=thresholds,
+        cleaning_times=cleaning_times,
+        horizon_days=horizon_days,
+        seed=seed,
+    )
+
+
+def get_steady_results_page(
+    session: Session,
+    exchanger_id: str,
+    *,
+    offset: int = 0,
+    limit: int = 500,
+) -> tuple[list[dict[str, object]], int] | None:
+    """Return ``(items, total)`` for the latest complete run, or ``None`` if absent."""
+    run = RunRepo(session).latest_complete_run(exchanger_id)
+    if run is None:
+        return None
+    df = ResultRepo(session).read_steady(run.run_id)
+    total = int(len(df))
+    page = df.iloc[offset : offset + limit]
+    items: list[dict[str, object]] = []
+    for _, row in page.iterrows():
+        rf_val = row["rf_cal_m2kw"]
+        u_val = row["u_act_w_m2k"]
+        items.append(
+            {
+                "timestamp": pd.Timestamp(row["timestamp"]).isoformat(),
+                "steady": bool(row["steady"]),
+                "rf_cal_m2kw": float(rf_val) if pd.notna(rf_val) else None,
+                "u_act_w_m2k": float(u_val) if pd.notna(u_val) else None,
+                "diagnosis_class": str(row["diagnosis_class"]),
+                "flags": str(row["flags"]),
+            }
+        )
+    return items, total
 
 
 def get_dashboard_payload(session: Session, exchanger_id: str) -> dict[str, object]:
